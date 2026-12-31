@@ -1,0 +1,1535 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cyperMEak — Official Game Design Document V1.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Orbitron:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --electric-blue: #00B8FF;
+      --neon-purple: #A855F7;
+      --cyber-black: #090B14;
+      --surface-1: #0E1220;
+      --surface-2: #141A2E;
+      --surface-3: #1B233D;
+      --neon-cyan: #00FFE0;
+      --magenta: #FF2E93;
+      --titanium: #C8D0DC;
+      --text-muted: #8A95A8;
+      --border-subtle: rgba(200, 208, 220, 0.12);
+      --border-blue: rgba(0, 184, 255, 0.35);
+      --border-cyan: rgba(0, 255, 224, 0.35);
+      --border-purple: rgba(168, 85, 247, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #05060B;
+      color: var(--titanium);
+      font-family: 'Cairo', sans-serif;
+      line-height: 1.7;
+      padding: 28px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .gdd-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Document Page Sheet */
+    .doc-page {
+      background: var(--cyber-black);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 184, 255, 0.08);
+    }
+
+    .doc-page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 184, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 184, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-inner {
+      position: relative;
+      z-index: 1;
+      padding: 40px 44px;
+    }
+
+    /* Page Header / Footer */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .page-header .doc-id {
+      color: var(--electric-blue);
+      font-weight: 700;
+    }
+
+    .page-header .page-num {
+      background: var(--surface-2);
+      border: 1px solid var(--border-blue);
+      color: var(--neon-cyan);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Typography */
+    .en-display {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 18px;
+    }
+
+    .section-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cyber-black);
+      background: var(--neon-cyan);
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .subsection-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--electric-blue);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p {
+      font-size: 14.5px;
+      color: var(--titanium);
+      margin-bottom: 12px;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-hero {
+      position: relative;
+      height: 330px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-blue);
+    }
+
+    .cover-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.06) saturate(1.1);
+    }
+
+    .cover-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 11, 20, 0.25) 0%, rgba(9, 11, 20, 0.72) 65%, #090B14 100%);
+    }
+
+    .cover-top-bar {
+      position: absolute;
+      top: 22px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(9, 11, 20, 0.78);
+      border: 1px solid var(--border-cyan);
+      color: var(--neon-cyan);
+      backdrop-filter: blur(8px);
+    }
+
+    .cover-body {
+      padding: 28px 44px 40px;
+      position: relative;
+      z-index: 2;
+      margin-top: -54px;
+    }
+
+    .cover-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cyber-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(0, 184, 255, 0.12);
+      border: 1px solid rgba(0, 184, 255, 0.4);
+      color: var(--electric-blue);
+    }
+
+    .cyber-badge.purple {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: var(--neon-purple);
+    }
+
+    .cyber-badge.magenta {
+      background: rgba(255, 46, 147, 0.14);
+      border-color: rgba(255, 46, 147, 0.45);
+      color: var(--magenta);
+    }
+
+    .cover-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.12em;
+      background: linear-gradient(90deg, #FFFFFF 0%, var(--electric-blue) 55%, var(--neon-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .cover-subtitle {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--neon-purple);
+      margin-bottom: 22px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .slogan-box {
+      background: linear-gradient(135deg, rgba(0, 184, 255, 0.1), rgba(168, 85, 247, 0.08));
+      border-right: 4px solid var(--neon-cyan);
+      padding: 16px 22px;
+      border-radius: 10px;
+      margin-bottom: 26px;
+    }
+
+    .slogan-en {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .slogan-ar {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--neon-cyan);
+    }
+
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .meta-stat {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .meta-stat .label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-stat .value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card-accent-blue {
+      border-top: 3px solid var(--electric-blue);
+    }
+
+    .card-accent-purple {
+      border-top: 3px solid var(--neon-purple);
+    }
+
+    .card-accent-cyan {
+      border-top: 3px solid var(--neon-cyan);
+    }
+
+    .card-accent-magenta {
+      border-top: 3px solid var(--magenta);
+    }
+
+    /* Principles List */
+    .principles-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .principle-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .principle-chip span {
+      display: block;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      color: var(--neon-cyan);
+      margin-bottom: 4px;
+    }
+
+    /* Palette Swatches */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .swatch-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .swatch-color {
+      height: 54px;
+      width: 100%;
+    }
+
+    .swatch-info {
+      padding: 10px;
+    }
+
+    .swatch-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 2px;
+    }
+
+    .swatch-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--neon-cyan);
+      margin-bottom: 4px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .swatch-use {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--neon-cyan);
+      font-weight: 700;
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border-blue);
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--titanium);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Board Visualization */
+    .board-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .board-frame {
+      background: #06080F;
+      border: 2px solid var(--border-blue);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 0 32px rgba(0, 184, 255, 0.14);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+      direction: ltr;
+    }
+
+    .sq {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: #0F1424;
+      border: 1px solid rgba(200, 208, 220, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .sq.center-zone {
+      background: rgba(0, 255, 224, 0.1);
+      border-color: rgba(0, 255, 224, 0.42);
+      box-shadow: inset 0 0 10px rgba(0, 255, 224, 0.12);
+    }
+
+    .piece-token {
+      width: 78%;
+      height: 78%;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .p1 {
+      background: rgba(0, 184, 255, 0.22);
+      border: 1.5px solid var(--electric-blue);
+      color: #FFFFFF;
+      box-shadow: 0 0 10px rgba(0, 184, 255, 0.35);
+    }
+
+    .p2 {
+      background: rgba(168, 85, 247, 0.22);
+      border: 1.5px solid var(--neon-purple);
+      color: #FFFFFF;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+    }
+
+    .board-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* Piece Cards */
+    .pieces-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .piece-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .piece-visual {
+      width: 82px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .piece-icon-box {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      width: 55px;
+      direction: ltr;
+    }
+
+    .mg {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: rgba(200, 208, 220, 0.1);
+    }
+
+    .mg.self {
+      background: var(--electric-blue);
+    }
+
+    .mg.move {
+      background: var(--neon-cyan);
+    }
+
+    .mg.jump {
+      background: var(--magenta);
+    }
+
+    .piece-meta {
+      flex: 1;
+    }
+
+    .piece-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .piece-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .piece-ar {
+      font-size: 13px;
+      color: var(--neon-cyan);
+      font-weight: 700;
+    }
+
+    .piece-badges {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .p-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--titanium);
+    }
+
+    .piece-list {
+      list-style: none;
+      font-size: 12.5px;
+      color: var(--titanium);
+    }
+
+    .piece-list li {
+      position: relative;
+      padding-right: 14px;
+      margin-bottom: 3px;
+    }
+
+    .piece-list li::before {
+      content: "›";
+      position: absolute;
+      right: 0;
+      color: var(--electric-blue);
+      font-weight: 800;
+    }
+
+    /* Equation Box */
+    .eq-box {
+      background: linear-gradient(135deg, rgba(0, 184, 255, 0.08), rgba(9, 11, 20, 0.95));
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 10px 0;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      direction: ltr;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .rule-item {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13px;
+    }
+
+    .rule-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--electric-blue);
+      background: rgba(0, 184, 255, 0.12);
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .phase-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-right: 3px solid var(--electric-blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .phase-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      color: var(--neon-cyan);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .phase-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* Alert / Note Box */
+    .note-box {
+      background: rgba(255, 46, 147, 0.08);
+      border: 1px solid rgba(255, 46, 147, 0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      color: var(--titanium);
+    }
+
+    .note-box strong {
+      color: var(--magenta);
+    }
+
+    @media print {
+      body {
+        background: #090B14;
+        padding: 0;
+      }
+      .doc-page {
+        page-break-after: always;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+<nav aria-label="التنقل الرئيسي" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 18px;background:#111827;color:#bde9ff;border-bottom:1px solid #334155;font:600 15px Cairo,Arial,sans-serif">
+<a style="color:inherit" href="index.html">تسجيل الدخول</a>
+<a style="color:inherit" href="arena.html">ساحة اللعب</a>
+<a style="color:inherit" href="credits.html">المبدع والاعتمادات</a>
+<a style="color:inherit" href="design.html">وثيقة التصميم</a>
+</nav>
+  <div class="gdd-wrapper">
+
+    <!-- ==================== PAGE 1: COVER ==================== -->
+    <section class="doc-page cover-page">
+      <div class="cover-hero">
+        <img src="image_1.png" alt="cyperMEak Neural Strategy Game Cover">
+        <div class="cover-hero-overlay"></div>
+        <div class="cover-top-bar">
+          <span class="tag-pill">OFFICIAL GAME DESIGN DOCUMENT // V1.0</span>
+          <span class="tag-pill" style="border-color: var(--border-purple); color: var(--neon-purple);">CYBERPUNK NEURAL STRATEGY</span>
+        </div>
+      </div>
+
+      <div class="cover-body">
+        <div class="cover-badges">
+          <span class="cyber-badge">CYBERPUNK</span>
+          <span class="cyber-badge purple">ARTIFICIAL INTELLIGENCE</span>
+          <span class="cyber-badge magenta">PURE STRATEGY</span>
+        </div>
+
+        <h1 class="cover-title">cyperMEak</h1>
+        <div class="cover-subtitle">THE NEURAL STRATEGY GAME</div>
+        <div style="font-size: 13.5px; color: var(--neon-cyan); margin-bottom: 16px; font-weight: 700;">مخترع اللعبة ومصممها: <span class="mono" style="color: #FFFFFF;">Akram Chaabi</span></div>
+
+        <div class="slogan-box">
+          <div class="slogan-en">Think Beyond. Control the Future.</div>
+          <div class="slogan-ar">فكّر أبعد. تحكّم في المستقبل.</div>
+        </div>
+
+        <div class="cover-meta-grid">
+          <div class="meta-stat">
+            <div class="label">نوع المشروع</div>
+            <div class="value">لعبة استراتيجية تنافسية</div>
+          </div>
+          <div class="meta-stat">
+            <div class="label">الرقعة والقطع</div>
+            <div class="value">8×8 · 8 قطع لكل لاعب</div>
+          </div>
+          <div class="meta-stat">
+            <div class="label">نظام اللعب</div>
+            <div class="value">تبادل أدوار دون حظ</div>
+          </div>
+          <div class="meta-stat">
+            <div class="label">الهوية البصرية</div>
+            <div class="value" style="color: var(--neon-cyan);">Cyberpunk / Neon</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: VISION & VISUAL IDENTITY ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>EXECUTIVE SUMMARY · VISION · VISUAL IDENTITY</span>
+          <span class="page-num">02 / 08</span>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">01</span>
+          <span>الملخص التنفيذي للمشروع</span>
+        </div>
+        <div class="card card-accent-blue" style="margin-bottom: 24px;">
+          <p><strong>cyperMEak</strong> هي لعبة استراتيجية حديثة مستوحاة من التطور التكنولوجي والذكاء الاصطناعي، تهدف إلى تقديم تجربة تنافسية جديدة تعتمد على التفكير المنطقي والحساب الرياضي والتخطيط بعيد المدى.</p>
+          <p>تقوم اللعبة على مبدأ أن كل قطعة تمثل وحدة ذكية داخل شبكة استراتيجية، وأن قوة اللاعب لا تتحدد فقط بعدد القطع التي يمتلكها، بل بقدرته على بناء شبكة متماسكة والسيطرة على المساحات المهمة في الرقعة.</p>
+          <p style="margin-bottom: 0;">تتميز اللعبة بنظام رياضي يحسب تأثير القطع حسب المسافة والقوة والترابط، مما يجعل كل حركة قادرة على تغيير ميزان السيطرة وفتح مسارات استراتيجية جديدة، مع ثلاث طرق رئيسية للفوز تمنح اللاعبين حرية اختيار الأسلوب الهجومي أو الدفاعي أو الاستراتيجي.</p>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">02</span>
+          <span>الرؤية والرسالة والمبادئ الأساسية</span>
+        </div>
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div class="card card-accent-cyan">
+            <div class="subsection-title">الرؤية</div>
+            <p style="margin-bottom: 0;">إنشاء لعبة استراتيجية عالمية من الجيل الجديد، تجمع بين عمق ألعاب التفكير التقليدية والتصميم المستقبلي المستوحى من الذكاء الاصطناعي.</p>
+          </div>
+          <div class="card card-accent-purple">
+            <div class="subsection-title" style="color: var(--neon-purple);">الرسالة</div>
+            <p style="margin-bottom: 0;">تقديم لعبة تجعل اللاعب يفكر في النتائج قبل اتخاذ القرار، ويفهم العلاقة بين القوة والترابط والسيطرة، دون الاعتماد على الحظ.</p>
+          </div>
+        </div>
+
+        <div class="principles-row" style="margin-bottom: 28px;">
+          <div class="principle-chip"><span>01</span>الذكاء قبل القوة</div>
+          <div class="principle-chip"><span>02</span>التخطيط قبل الحركة</div>
+          <div class="principle-chip"><span>03</span>الترابط قبل التفوق الفردي</div>
+          <div class="principle-chip"><span>04</span>السيطرة قبل المواجهة</div>
+          <div class="principle-chip"><span>05</span>التوقع قبل القرار</div>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">03</span>
+          <span>العالم البصري ولوحة الألوان الرسمية</span>
+        </div>
+        <p>تعتمد الهوية البصرية على عالم مستقبلي رقمي، حيث تبدو الرقعة كأنها معالج حاسوبي ضخم، والقطع كأنها وحدات ذكاء اصطناعي مستقلة.</p>
+
+        <div class="palette-grid">
+          <div class="swatch-card">
+            <div class="swatch-color" style="background: #00B8FF;"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Electric Blue</div>
+              <div class="swatch-hex">#00B8FF</div>
+              <div class="swatch-use">اللاعب الأول</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-color" style="background: #A855F7;"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Neon Purple</div>
+              <div class="swatch-hex">#A855F7</div>
+              <div class="swatch-use">اللاعب الثاني</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-color" style="background: #090B14; border-bottom: 1px solid rgba(255,255,255,0.1);"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Cyber Black</div>
+              <div class="swatch-hex">#090B14</div>
+              <div class="swatch-use">خلفية الرقعة</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-color" style="background: #00FFE0;"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Neon Cyan</div>
+              <div class="swatch-hex">#00FFE0</div>
+              <div class="swatch-use">تأثير السيطرة</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-color" style="background: #FF2E93;"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Magenta</div>
+              <div class="swatch-hex">#FF2E93</div>
+              <div class="swatch-use">التنبيهات</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-color" style="background: #C8D0DC;"></div>
+            <div class="swatch-info">
+              <div class="swatch-name">Titanium</div>
+              <div class="swatch-hex">#C8D0DC</div>
+              <div class="swatch-use">القطع المعدنية</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: BOARD & STRATEGIC ZONES ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>8×8 NEURAL BOARD · CONTROL WEIGHTS · STRATEGIC ZONES</span>
+          <span class="page-num">03 / 08</span>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">07</span>
+          <span>تصميم الرقعة ونظام السيطرة والمناطق الاستراتيجية</span>
+        </div>
+
+        <div class="board-layout">
+          <div>
+            <div class="board-frame">
+              <div class="board-grid">
+                <!-- Row 8 (Player 2 Back) -->
+                <div class="sq"><div class="piece-token p2">VIS</div></div>
+                <div class="sq"><div class="piece-token p2">GRD</div></div>
+                <div class="sq"><div class="piece-token p2">LNK</div></div>
+                <div class="sq"><div class="piece-token p2">CORE</div></div>
+                <div class="sq"><div class="piece-token p2">SHF</div></div>
+                <div class="sq"><div class="piece-token p2">LNK</div></div>
+                <div class="sq"><div class="piece-token p2">GRD</div></div>
+                <div class="sq"></div>
+                <!-- Row 7 -->
+                <div class="sq"></div><div class="sq"></div><div class="sq"></div>
+                <div class="sq"><div class="piece-token p2">UNT</div></div>
+                <div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+                <!-- Row 6 (Center Top) -->
+                <div class="sq"></div><div class="sq"></div>
+                <div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div>
+                <div class="sq"></div><div class="sq"></div>
+                <!-- Row 5 -->
+                <div class="sq"></div><div class="sq"></div>
+                <div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div>
+                <div class="sq"></div><div class="sq"></div>
+                <!-- Row 4 -->
+                <div class="sq"></div><div class="sq"></div>
+                <div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div>
+                <div class="sq"></div><div class="sq"></div>
+                <!-- Row 3 (Center Bottom) -->
+                <div class="sq"></div><div class="sq"></div>
+                <div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div><div class="sq center-zone">2</div>
+                <div class="sq"></div><div class="sq"></div>
+                <!-- Row 2 -->
+                <div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+                <div class="sq"><div class="piece-token p1">UNT</div></div>
+                <div class="sq"></div><div class="sq"></div><div class="sq"></div>
+                <!-- Row 1 (Player 1 Back) -->
+                <div class="sq"></div>
+                <div class="sq"><div class="piece-token p1">GRD</div></div>
+                <div class="sq"><div class="piece-token p1">LNK</div></div>
+                <div class="sq"><div class="piece-token p1">SHF</div></div>
+                <div class="sq"><div class="piece-token p1">CORE</div></div>
+                <div class="sq"><div class="piece-token p1">LNK</div></div>
+                <div class="sq"><div class="piece-token p1">GRD</div></div>
+                <div class="sq"><div class="piece-token p1">VIS</div></div>
+              </div>
+              <div class="board-legend">
+                <div class="legend-item"><span class="legend-dot" style="background: var(--electric-blue);"></span>اللاعب الأول (#00B8FF)</div>
+                <div class="legend-item"><span class="legend-dot" style="background: var(--neon-purple);"></span>اللاعب الثاني (#A855F7)</div>
+                <div class="legend-item"><span class="legend-dot" style="background: rgba(0,255,224,0.35); border: 1px solid var(--neon-cyan);"></span>المركز الإلكتروني (16 مربعاً · وزن 2)</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="card card-accent-cyan">
+              <div class="subsection-title">نظام السيطرة على الرقعة</div>
+              <p style="font-size: 13.5px;">ليست كل المربعات متساوية في القيمة؛ تتغير الإضاءة حسب سيطرة اللاعبين، بينما تبقى القواعد الرياضية ثابتة:</p>
+              <ul class="piece-list" style="margin-bottom: 10px;">
+                <li><strong>48 مربعاً عادياً:</strong> قيمة كل مربع = <span class="mono">1</span></li>
+                <li><strong>16 مربعاً مركزياً:</strong> قيمة كل مربع = <span class="mono">2</span></li>
+                <li>يُعتبر المربع تحت سيطرة لاعب عند تفوق ميزان تأثيره بمقدار <strong>نقطتين على الأقل</strong>.</li>
+              </ul>
+              <div class="eq-box" style="font-size: 14px; margin-bottom: 6px;">48 + (16 × 2) = 80 Max Board Value</div>
+              <div class="eq-box" style="font-size: 14px; margin-bottom: 0;">C(P) = Σ w(x) · cₚ(x)</div>
+            </div>
+
+            <div class="card card-accent-purple">
+              <div class="subsection-title" style="color: var(--neon-purple);">المناطق الاستراتيجية الأربع</div>
+              <table>
+                <thead>
+                  <tr><th>المنطقة</th><th>المكافأة المقترحة</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>المركز</strong></td><td>تحسين الترابط</td></tr>
+                  <tr><td><strong>الحركة</strong></td><td>تعزيز فرص المناورة</td></tr>
+                  <tr><td><strong>الدفاع</strong></td><td>دعم الوحدات المجاورة</td></tr>
+                  <tr><td><strong>الضغط</strong></td><td>تحسين السيطرة الهجومية</td></tr>
+                </tbody>
+              </table>
+              <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px; margin-bottom: 0;">ملاحظة: هذه المكافآت مقترحات تصميمية ولا تدخل في المعادلة النهائية قبل اختبارها لتجنب احتساب المكافأة مرتين.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: OFFICIAL PIECES ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>OFFICIAL UNITS · 8 PIECES PER PLAYER · 6 CLASSES</span>
+          <span class="page-num">04 / 08</span>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">04</span>
+          <span>القطع الرسمية للعبة ومخططات الحركة</span>
+        </div>
+        <p style="margin-bottom: 18px;">تحتوي cyperMEak على <strong>8 قطع لكل لاعب</strong> موزعة على <strong>6 أنواع</strong>. القوة هنا قيمة رياضية أولية لحساب التأثير وليست مقدار ضرر قتالي.</p>
+
+        <div class="pieces-grid">
+          <!-- CORE -->
+          <div class="piece-card" style="border-color: var(--border-cyan);">
+            <div class="piece-visual">
+              <div class="piece-icon-box" style="border-color: var(--neon-cyan);">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" stroke="#00FFE0" stroke-width="2" fill="rgba(0,255,224,0.12)"></polygon>
+                  <circle cx="18" cy="18" r="5" fill="#00FFE0"></circle>
+                </svg>
+              </div>
+              <div class="mini-grid">
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg move"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg self"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg move"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+              </div>
+            </div>
+            <div class="piece-meta">
+              <div class="piece-head">
+                <span class="piece-name">CORE</span>
+                <span class="piece-ar">النواة الرئيسية</span>
+              </div>
+              <div class="piece-badges">
+                <span class="p-badge">العدد: 1</span>
+                <span class="p-badge" style="color: var(--neon-cyan);">القوة: 5</span>
+              </div>
+              <ul class="piece-list">
+                <li>تمثل مركز النظام.</li>
+                <li>تتحرك مربعاً واحداً في أي اتجاه.</li>
+                <li>لا يمكن التضحية بها؛ أسرها يعني خسارة المباراة.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- GUARD -->
+          <div class="piece-card">
+            <div class="piece-visual">
+              <div class="piece-icon-box">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <path d="M18 4L30 9V18C30 25.5 24.8 30.8 18 33C11.2 30.8 6 25.5 6 18V9L18 4Z" stroke="#00B8FF" stroke-width="2" fill="rgba(0,184,255,0.14)"></path>
+                  <rect x="14" y="14" width="8" height="8" rx="1" stroke="#C8D0DC" stroke-width="1.5"></rect>
+                </svg>
+              </div>
+              <div class="mini-grid">
+                <div class="mg"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg move"></div><div class="mg move"></div><div class="mg self"></div><div class="mg move"></div><div class="mg move"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg"></div>
+              </div>
+            </div>
+            <div class="piece-meta">
+              <div class="piece-head">
+                <span class="piece-name">GUARD</span>
+                <span class="piece-ar">الحارس</span>
+              </div>
+              <div class="piece-badges">
+                <span class="p-badge">العدد: 2</span>
+                <span class="p-badge" style="color: var(--electric-blue);">القوة: 3</span>
+              </div>
+              <ul class="piece-list">
+                <li>يمثل نظام الحماية.</li>
+                <li>يتحرك حتى مربعين أفقياً أو عمودياً.</li>
+                <li>يدعم النواة والقطع المجاورة.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- LINK -->
+          <div class="piece-card">
+            <div class="piece-visual">
+              <div class="piece-icon-box">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <circle cx="10" cy="18" r="4" stroke="#00FFE0" stroke-width="2"></circle>
+                  <circle cx="26" cy="10" r="4" stroke="#00B8FF" stroke-width="2"></circle>
+                  <circle cx="26" cy="26" r="4" stroke="#00B8FF" stroke-width="2"></circle>
+                  <line x1="13.5" y1="16.2" x2="22.5" y2="11.8" stroke="#C8D0DC" stroke-width="2"></line>
+                  <line x1="13.5" y1="19.8" x2="22.5" y2="24.2" stroke="#C8D0DC" stroke-width="2"></line>
+                </svg>
+              </div>
+              <div class="mini-grid">
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg move"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg self"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg move"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+              </div>
+            </div>
+            <div class="piece-meta">
+              <div class="piece-head">
+                <span class="piece-name">LINK</span>
+                <span class="piece-ar">الرابط</span>
+              </div>
+              <div class="piece-badges">
+                <span class="p-badge">العدد: 2</span>
+                <span class="p-badge" style="color: var(--electric-blue);">القوة: 2</span>
+              </div>
+              <ul class="piece-list">
+                <li>يمثل الاتصال بين الوحدات.</li>
+                <li>يتحرك مربعاً واحداً في أي اتجاه.</li>
+                <li>يمنح القطع الصديقة المتصلة مكافأة ترابط (+1).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- SHIFT -->
+          <div class="piece-card">
+            <div class="piece-visual">
+              <div class="piece-icon-box" style="border-color: var(--magenta);">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <polygon points="18,4 32,18 18,32 4,18" stroke="#FF2E93" stroke-width="2" fill="rgba(255,46,147,0.12)"></polygon>
+                  <path d="M13 18H23M23 18L19 14M23 18L19 22" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div class="mini-grid">
+                <div class="mg jump"></div><div class="mg"></div><div class="mg jump"></div><div class="mg"></div><div class="mg jump"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg move"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg jump"></div><div class="mg move"></div><div class="mg self"></div><div class="mg move"></div><div class="mg jump"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg move"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg jump"></div><div class="mg"></div><div class="mg jump"></div><div class="mg"></div><div class="mg jump"></div>
+              </div>
+            </div>
+            <div class="piece-meta">
+              <div class="piece-head">
+                <span class="piece-name">SHIFT</span>
+                <span class="piece-ar">المتحرك</span>
+              </div>
+              <div class="piece-badges">
+                <span class="p-badge">العدد: 1</span>
+                <span class="p-badge" style="color: var(--magenta);">القوة: 3</span>
+              </div>
+              <ul class="piece-list">
+                <li>يمثل السرعة والمناورة.</li>
+                <li>يتحرك حتى مربعين مستقيماً أو قطرياً.</li>
+                <li>يستطيع القفز فوق قطعة واحدة وفق الشروط.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- VISION -->
+          <div class="piece-card">
+            <div class="piece-visual">
+              <div class="piece-icon-box" style="border-color: var(--neon-purple);">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <path d="M4 18C8 10 28 10 32 18C28 26 8 26 4 18Z" stroke="#A855F7" stroke-width="2" fill="rgba(168,85,247,0.12)"></path>
+                  <circle cx="18" cy="18" r="4.5" stroke="#00FFE0" stroke-width="2"></circle>
+                </svg>
+              </div>
+              <div class="mini-grid">
+                <div class="mg move"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg move"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg self"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg move"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg move"></div>
+              </div>
+            </div>
+            <div class="piece-meta">
+              <div class="piece-head">
+                <span class="piece-name">VISION</span>
+                <span class="piece-ar">المراقب</span>
+              </div>
+              <div class="piece-badges">
+                <span class="p-badge">العدد: 1</span>
+                <span class="p-badge" style="color: var(--neon-purple);">القوة: 2</span>
+              </div>
+              <ul class="piece-list">
+                <li>يمثل التحليل والرؤية.</li>
+                <li>يتحرك حتى ثلاثة مربعات قطرياً.</li>
+                <li>يساعد في السيطرة على الممرات القطرية.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- UNIT -->
+          <div class="piece-card">
+            <div class="piece-visual">
+              <div class="piece-icon-box">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <rect x="9" y="9" width="18" height="18" rx="3" stroke="#C8D0DC" stroke-width="2" fill="rgba(200,208,220,0.1)"></rect>
+                  <circle cx="18" cy="18" r="3" fill="#00B8FF"></circle>
+                </svg>
+              </div>
+              <div class="mini-grid">
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg move"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg move"></div><div class="mg self"></div><div class="mg move"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+                <div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div><div class="mg"></div>
+              </div>
+            </div>
+            <div class="piece-meta">
+              <div class="piece-head">
+                <span class="piece-name">UNIT</span>
+                <span class="piece-ar">الوحدة</span>
+              </div>
+              <div class="piece-badges">
+                <span class="p-badge">العدد: 1</span>
+                <span class="p-badge">القوة: 1</span>
+              </div>
+              <ul class="piece-list">
+                <li>تمثل وحدة المعالجة الأساسية.</li>
+                <li>تتحرك مربعاً واحداً للأمام أو جانبياً.</li>
+                <li>تساعد على بناء شبكة السيطرة.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: RULES & MATH SYSTEM ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>CORE RULES · MATHEMATICAL CONTROL SYSTEM</span>
+          <span class="page-num">05 / 08</span>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">05</span>
+          <span>القوانين الأساسية للعبة</span>
+        </div>
+        <div class="rules-grid" style="margin-bottom: 26px;">
+          <div class="rule-item"><span class="rule-num">01</span><span>تبدأ المباراة بتوزيع ثابت للقطع.</span></div>
+          <div class="rule-item"><span class="rule-num">02</span><span>اللاعبان يتناوبان في اللعب.</span></div>
+          <div class="rule-item"><span class="rule-num">03</span><span>كل لاعب ينفذ حركة واحدة في دوره.</span></div>
+          <div class="rule-item"><span class="rule-num">04</span><span>لا يسمح بوضع قطعتين من نفس اللون في المربع نفسه.</span></div>
+          <div class="rule-item"><span class="rule-num">05</span><span>لا يسمح بعبور القطع الأخرى، باستثناء قدرة SHIFT المحددة.</span></div>
+          <div class="rule-item"><span class="rule-num">06</span><span>يمكن أسر قطع الخصم بالوصول إلى موقعها بحركة قانونية.</span></div>
+          <div class="rule-item"><span class="rule-num">07</span><span>لا يسمح بترك النواة معرضة للأسر.</span></div>
+          <div class="rule-item"><span class="rule-num">08</span><span>يتم حساب السيطرة والترابط بعد كل حركة.</span></div>
+          <div class="rule-item"><span class="rule-num">09</span><span>لا توجد نتائج عشوائية.</span></div>
+          <div class="rule-item"><span class="rule-num">10</span><span>تنتهي المباراة عند تحقق أحد شروط الفوز.</span></div>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">06</span>
+          <span>النظام الرياضي الأساسي (قلب cyperMEak)</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div class="card card-accent-blue">
+            <div class="subsection-title">6.1 معادلة تأثير القطعة</div>
+            <div class="eq-box">I(p, x) = F(p) × D(d)</div>
+            <p style="font-size: 13px;">حيث <span class="mono">I</span> التأثير، <span class="mono">F</span> القوة الأساسية للقطعة، <span class="mono">D</span> معامل المسافة، <span class="mono">d</span> المسافة بين القطعة والمربع.</p>
+            <table>
+              <thead>
+                <tr><th>المسافة (d)</th><th>المعامل D(d)</th><th>مثال (GUARD قوة 3)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">1</td><td class="mono">1.00</td><td class="mono">3 × 1.00 = 3.0</td></tr>
+                <tr><td class="mono">2</td><td class="mono">0.50</td><td class="mono">3 × 0.50 = 1.5</td></tr>
+                <tr><td class="mono">3</td><td class="mono">0.25</td><td class="mono">3 × 0.25 = 0.75</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card card-accent-cyan">
+            <div class="subsection-title">6.2 الترابط &amp; 6.3 السيطرة النهائية</div>
+            <div class="eq-box">T(x) = min(2, L(x))</div>
+            <p style="font-size: 12.5px;">كل <strong>LINK</strong> يعطي <span class="mono">+1</span> للقطع الصديقة المتجاورة المؤثرة على المربع (الحد الأقصى <span class="mono">+2</span>).</p>
+            <div class="eq-box">S(x) = Σ F(p)D(d) + T(x)  |  B(x) = S_W(x) − S_B(x)</div>
+            <table>
+              <thead>
+                <tr><th>ميزان السيطرة B(x)</th><th>الحالة الاستراتيجية</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono" style="color: var(--electric-blue);">+3 أو أكثر</td><td>سيطرة قوية للأبيض (اللاعب الأول)</td></tr>
+                <tr><td class="mono" style="color: var(--electric-blue);">+1 إلى +2</td><td>أفضلية للأبيض</td></tr>
+                <tr><td class="mono">0</td><td>توازن</td></tr>
+                <tr><td class="mono" style="color: var(--neon-purple);">-1 إلى -2</td><td>أفضلية للأسود</td></tr>
+                <tr><td class="mono" style="color: var(--neon-purple);">-3 أو أقل</td><td>سيطرة قوية للأسود (اللاعب الثاني)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: VICTORY & AI ENGINE ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>VICTORY CONDITIONS · cyperMEak INTELLIGENCE ENGINE</span>
+          <span class="page-num">06 / 08</span>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">09</span>
+          <span>طرق الفوز الثلاث</span>
+        </div>
+        <div class="grid-3" style="margin-bottom: 28px;">
+          <div class="card card-accent-magenta">
+            <div class="cyber-badge magenta" style="margin-bottom: 10px;">VICTORY 01</div>
+            <div class="subsection-title" style="color: #FFFFFF;">CORE CAPTURE</div>
+            <p style="font-size: 13.5px; margin-bottom: 0;">أسر نواة الخصم (<span class="mono">CORE</span>) بحركة قانونية مباشرة لإنهاء النظام.</p>
+          </div>
+          <div class="card card-accent-blue">
+            <div class="cyber-badge" style="margin-bottom: 10px;">VICTORY 02</div>
+            <div class="subsection-title" style="color: #FFFFFF;">TERRITORY CONTROL</div>
+            <p style="font-size: 13.5px; margin-bottom: 0;">الوصول إلى <strong>24 نقطة سيطرة</strong> على الأقل، والاحتفاظ بها خلال جولتين كاملتين متتاليتين.</p>
+          </div>
+          <div class="card card-accent-cyan">
+            <div class="cyber-badge" style="border-color: var(--border-cyan); color: var(--neon-cyan); margin-bottom: 10px;">VICTORY 03</div>
+            <div class="subsection-title" style="color: #FFFFFF;">NEURAL NETWORK</div>
+            <p style="font-size: 13.5px; margin-bottom: 0;">إنشاء شبكة متصلة عبر المربعات المتجاورة تشمل النواة والرابطين وقطعتين صديقتين إضافيتين لجولتين كاملتين.</p>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">10</span>
+          <span>نظام الذكاء الاصطناعي: cyperMEak INTELLIGENCE ENGINE</span>
+        </div>
+        <div class="card card-accent-purple">
+          <p>محرك تحليلي مقترح مهمته تحليل الوضعيات ومساعدة اللاعب على فهم النتائج المحتملة دون التدخل في القوانين.</p>
+          <div class="grid-2" style="margin: 14px 0;">
+            <div>
+              <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px;">تقييم أسوأ رد فعل واختيار أفضل حركة:</div>
+              <div class="eq-box" style="font-size: 14px;">V(m) = min_{r ∈ R(m)} E(m, r)<br>m* = argmax_m V(m)</div>
+            </div>
+            <div>
+              <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px;">دالة تقييم الوضعية الاستراتيجية:</div>
+              <div class="eq-box" style="font-size: 14px;">E(s) = a·C(s) + b·K(s) + c·N(s) + d·M(s)</div>
+              <div style="font-size: 12px; color: var(--titanium); text-align: center;">
+                <span class="mono">C</span>: السيطرة · <span class="mono">K</span>: الترابط · <span class="mono">N</span>: سلامة النواة · <span class="mono">M</span>: حرية الحركة
+              </div>
+            </div>
+          </div>
+          <div class="note-box">
+            <strong>مبدأ أساسي:</strong> الذكاء الاصطناعي هنا محلل للعبة، وليس حكماً يغير القواعد. اللاعبان يتنافسان وفق نفس القوانين الرياضية تماماً.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7: UI, PACKAGING & ROADMAP ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>DIGITAL UI · PHYSICAL PRODUCT · ROADMAP · METRICS</span>
+          <span class="page-num">07 / 08</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 24px;">
+          <div class="card card-accent-blue">
+            <div class="subsection-title">11. تصميم واجهة اللعبة الرقمية</div>
+            <table>
+              <thead>
+                <tr><th>القسم</th><th>الوظيفة</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">GAME BOARD</td><td>عرض الرقعة</td></tr>
+                <tr><td class="mono">PLAYER STATUS</td><td>حالة اللاعبين</td></tr>
+                <tr><td class="mono">CONTROL MAP</td><td>خريطة السيطرة</td></tr>
+                <tr><td class="mono">NEURAL LINKS</td><td>حالة الترابط</td></tr>
+                <tr><td class="mono">MOVE ANALYSIS</td><td>تحليل الحركات</td></tr>
+                <tr><td class="mono">MATCH HISTORY</td><td>سجل المباراة</td></tr>
+                <tr><td class="mono">VICTORY STATUS</td><td>حالة الفوز</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px; margin-bottom: 0;">أوضاع اللعب المستهدفة: Player vs Player، Online Match، Player vs AI، Training Mode، Analysis Mode.</p>
+          </div>
+
+          <div class="card card-accent-cyan">
+            <div class="subsection-title">12. المنتج المادي والتغليف</div>
+            <ul class="piece-list" style="margin-bottom: 16px;">
+              <li>رقعة 8×8 (مع إضاءة اختيارية في الرقعة).</li>
+              <li>16 قطعة هندسية من المعدن أو الراتنج عالي الجودة.</li>
+              <li>صندوق أسود فاخر بتفاصيل نيون.</li>
+              <li>كتاب قوانين وبطاقات تعريف بالقطع.</li>
+              <li>دليل الرموز والمعادلات وقاعدة لحفظ القطع.</li>
+            </ul>
+
+            <div class="subsection-title" style="color: var(--neon-purple);">14. معايير تقييم التوازن</div>
+            <ul class="piece-list" style="margin-bottom: 0;">
+              <li>نسبة فوز كل لاعب حسب لون البداية (الهدف: قريب من <strong>50%</strong>).</li>
+              <li>متوسط مدة المباراة ومعدل استخدام كل قطعة.</li>
+              <li>نسبة الفوز بكل طريقة وعدد حالات التعادل.</li>
+              <li>مدى اختلاف الاستراتيجيات الناجحة.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">13</span>
+          <span>خطة تطوير المشروع (8 مراحل)</span>
+        </div>
+        <div class="roadmap-grid">
+          <div class="phase-card"><div class="phase-num">PHASE 01</div><div class="phase-title">تثبيت قوانين الحركة</div></div>
+          <div class="phase-card"><div class="phase-num">PHASE 02</div><div class="phase-title">تثبيت المعادلات</div></div>
+          <div class="phase-card"><div class="phase-num">PHASE 03</div><div class="phase-title">تصميم النماذج ثلاثية الأبعاد</div></div>
+          <div class="phase-card"><div class="phase-num">PHASE 04</div><div class="phase-title">بناء محرك اللعبة</div></div>
+          <div class="phase-card"><div class="phase-num">PHASE 05</div><div class="phase-title">بناء واجهة رقمية</div></div>
+          <div class="phase-card"><div class="phase-num">PHASE 06</div><div class="phase-title">اختبار 100 مباراة</div></div>
+          <div class="phase-card"><div class="phase-num">PHASE 07</div><div class="phase-title">تحسين التوازن</div></div>
+          <div class="phase-card" style="border-right-color: var(--neon-cyan);"><div class="phase-num">PHASE 08</div><div class="phase-title">إنتاج النسخة الأولى</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 8: GLOSSARY, SPECS & CONCLUSION ==================== -->
+    <section class="doc-page">
+      <div class="page-inner">
+        <div class="page-header">
+          <span class="doc-id">cyperMEak // GDD V1.0</span>
+          <span>OFFICIAL GLOSSARY · FINAL SPECIFICATIONS · CONCLUSION</span>
+          <span class="page-num">08 / 08</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 24px;">
+          <div>
+            <div class="section-title">
+              <span class="section-num">15</span>
+              <span>قاموس المصطلحات الرسمي</span>
+            </div>
+            <div class="card">
+              <table>
+                <thead>
+                  <tr><th>المصطلح</th><th>المعنى</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">cyperMEak</td><td>اسم اللعبة</td></tr>
+                  <tr><td class="mono">CORE</td><td>النواة</td></tr>
+                  <tr><td class="mono">GUARD</td><td>الحارس</td></tr>
+                  <tr><td class="mono">LINK</td><td>الرابط</td></tr>
+                  <tr><td class="mono">SHIFT</td><td>المتحرك</td></tr>
+                  <tr><td class="mono">VISION</td><td>المراقب</td></tr>
+                  <tr><td class="mono">UNIT</td><td>الوحدة</td></tr>
+                  <tr><td class="mono">NEURAL BALANCE</td><td>التوازن العصبي</td></tr>
+                  <tr><td class="mono">CONTROL VALUE</td><td>قيمة السيطرة</td></tr>
+                  <tr><td class="mono">NETWORK</td><td>الشبكة</td></tr>
+                  <tr><td class="mono">INTELLIGENCE ENGINE</td><td>محرك الذكاء</td></tr>
+                  <tr><td class="mono">TERRITORY</td><td>المنطقة الاستراتيجية</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">
+              <span class="section-num">16</span>
+              <span>ملخص المواصفات النهائية</span>
+            </div>
+            <div class="card card-accent-cyan">
+              <table>
+                <thead>
+                  <tr><th>المواصفات</th><th>القيمة</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>اسم اللعبة</td><td><strong style="color: var(--neon-cyan);">cyperMEak</strong></td></tr>
+                  <tr><td>المخترع والمصمم</td><td><strong style="color: #FFFFFF;">Akram Chaabi</strong></td></tr>
+                  <tr><td>نوع اللعبة</td><td>استراتيجية تنافسية</td></tr>
+                  <tr><td>الرقعة والمربعات</td><td>8×8 (64 مربعاً)</td></tr>
+                  <tr><td>اللاعبون والقطع</td><td>2 لاعبين · 16 قطعة (6 أنواع)</td></tr>
+                  <tr><td>طرق الفوز</td><td>3 طرق رئيسية</td></tr>
+                  <tr><td>الحظ والعشوائية</td><td>لا يوجد</td></tr>
+                  <tr><td>النظام الرياضي</td><td>السيطرة والترابط</td></tr>
+                  <tr><td>الذكاء الاصطناعي</td><td>تحليل وتوقع</td></tr>
+                  <tr><td>الهوية البصرية</td><td>Cyberpunk Neon</td></tr>
+                  <tr><td>الحالة</td><td><strong style="color: var(--neon-cyan);">مشروع تصميم V1.0 — وثيقة تأسيس</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span class="section-num">17</span>
+          <span>الخلاصة والملاحظة الاحترافية</span>
+        </div>
+        <div class="card card-accent-blue" style="margin-bottom: 14px;">
+          <p style="margin-bottom: 0;"><strong>cyperMEak</strong> مشروع لعبة استراتيجية يسعى إلى الجمع بين عمق التفكير الاستراتيجي، والرياضيات وحساب السيطرة، والترابط بين الوحدات، وتحليل الاحتمالات المستقبلية في هوية بصرية مستوحاة من الذكاء الاصطناعي والعالم الرقمي؛ حيث تتحول الرقعة من مساحة حركة تقليدية إلى شبكة ديناميكية تتغير فيها السيطرة والقوة مع كل قرار.</p>
+        </div>
+        <div class="note-box">
+          <strong>ملاحظة احترافية:</strong> هذه وثيقة تصميم أولية متكاملة (V1.0)، وليست دليلاً على أن اللعبة اختُبرت أو أن نظامها الرياضي جديد حصرياً على مستوى العالم. يلزم بناء نموذج فعلي، واختبار القواعد، ومراجعة التشابه مع الألعاب الموجودة قبل اعتمادها تجارياً أو تسجيلها كملكية فكرية.
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>
