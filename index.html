@@ -1,0 +1,1992 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cyperMEak — Playable Neural Strategy Arena</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#00B8FF',
+        'neon-purple': '#A855F7',
+        'cyber-black': '#090B14',
+        'neon-cyan': '#00FFE0',
+        'magenta': '#FF2E93',
+        'titanium': '#C8D0DC',
+        'primary': '#88D0FF',
+        'on-primary': '#00344C',
+        'primary-container': '#00B8FF',
+        'on-primary-container': '#001E2E',
+        'secondary': '#DDB7FF',
+        'on-secondary': '#490080',
+        'secondary-container': '#6F00BE',
+        'on-secondary-container': '#F0DBFF',
+        'tertiary': '#00E0C5',
+        'on-tertiary': '#00372F',
+        'tertiary-container': '#00C2AA',
+        'on-tertiary-container': '#00201B',
+        'error': '#FFB0C9',
+        'on-error': '#640034',
+        'error-container': '#8E004C',
+        'on-error-container': '#FFD9E3',
+        'background': '#090B14',
+        'on-background': '#E1E1EF',
+        'surface': '#11131C',
+        'surface-dim': '#0C0E17',
+        'surface-bright': '#373943',
+        'surface-container-lowest': '#090B14',
+        'surface-container-low': '#191B25',
+        'surface-container': '#1D1F29',
+        'surface-container-high': '#282933',
+        'surface-container-highest': '#32343F',
+        'on-surface': '#E1E1EF',
+        'on-surface-variant': '#BDC8D2',
+        'outline': '#87929B',
+        'outline-variant': '#3D4850',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    body {
+      font-family: 'Cairo', 'Ubuntu', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'Space Mono', monospace;
+    }
+    .board-grid-8 {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      direction: ltr;
+    }
+    .board-3d-frame {
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(200, 208, 220, 0.14);
+    }
+    .piece-3d {
+      position: relative;
+      width: 84%;
+      height: 84%;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 140ms ease-out;
+      transform: translateY(-2px);
+    }
+    .piece-3d:hover {
+      transform: translateY(-4px) scale(1.04);
+    }
+    .piece-3d-p1 {
+      background: linear-gradient(160deg, #1E2D4A 0%, #10182B 58%, #090E1A 100%);
+      border: 1.5px solid #00B8FF;
+      box-shadow:
+        0 5px 0 #005880,
+        0 9px 14px rgba(0, 0, 0, 0.75),
+        inset 0 1.5px 0 rgba(136, 208, 255, 0.55);
+    }
+    .piece-3d-p2 {
+      background: linear-gradient(160deg, #2F1D4A 0%, #1A102B 58%, #0F091A 100%);
+      border: 1.5px solid #A855F7;
+      box-shadow:
+        0 5px 0 #4B1D78,
+        0 9px 14px rgba(0, 0, 0, 0.75),
+        inset 0 1.5px 0 rgba(221, 183, 255, 0.5);
+    }
+    .piece-3d-danger {
+      border-color: #FF2E93 !important;
+      box-shadow:
+        0 5px 0 #8E004C,
+        0 0 16px rgba(255, 46, 147, 0.55),
+        inset 0 1.5px 0 rgba(255, 176, 201, 0.65) !important;
+    }
+    @keyframes pieceLand {
+      0% { transform: translateY(-9px) scale(1.14); opacity: 0.85; }
+      65% { transform: translateY(1px) scale(0.97); opacity: 1; }
+      100% { transform: translateY(-2px) scale(1); opacity: 1; }
+    }
+    .fx-piece-land {
+      animation: pieceLand 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes captureShockwave {
+      0% { transform: scale(0.35); opacity: 0.95; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .fx-capture-ring {
+      animation: captureShockwave 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes captureFloat {
+      0% { transform: translateY(0) scale(0.85); opacity: 1; }
+      100% { transform: translateY(-22px) scale(1.08); opacity: 0; }
+    }
+    .fx-capture-float {
+      animation: captureFloat 650ms ease-out forwards;
+    }
+    @keyframes boardImpact {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+      75% { transform: translateX(-2px); }
+    }
+    .fx-board-impact {
+      animation: boardImpact 240ms ease-out;
+    }
+    @keyframes victoryHalo {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.18); opacity: 0.95; }
+    }
+    .fx-victory-halo {
+      animation: victoryHalo 2s ease-in-out infinite;
+    }
+    @keyframes defeatHalo {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+      50% { transform: scale(1.14) rotate(6deg); opacity: 1; }
+    }
+    .fx-defeat-halo {
+      animation: defeatHalo 1.6s ease-in-out infinite;
+    }
+    @keyframes overlayPop {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .fx-overlay-pop {
+      animation: overlayPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-[1024px] antialiased overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col w-full max-w-[1240px] mx-auto p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Arena Header -->
+    <header class="bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-surface-container-high border border-electric-blue flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-electric-blue">hub</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tracking-wider">cyperMEak</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-neon-cyan">V1.0</span>
+          </div>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Think Beyond. Control the Future. · ابتكار: <span class="text-neon-cyan font-bold">Akram Chaabi</span></p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (from Component Kit: tabs-horizontal) -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex items-center">
+        <div role="tablist" aria-label="أوضاع اللعب" class="inline-flex p-gutter-xs rounded bg-surface-container border border-outline-variant gap-gutter-xs">
+          <button id="mode-pvp" role="tab" aria-selected="true" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">لاعب ضد لاعب</span>
+          </button>
+          <button id="mode-ai" role="tab" aria-selected="false" type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ضد الذكاء الاصطناعي</span>
+          </button>
+          <button id="mode-online" role="tab" aria-selected="false" type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-neon-cyan" style="font-size: 16px;">public</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">أونلاين</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-gutter-xs">
+        <button id="btn-toggle-control" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-neon-cyan transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-neon-cyan" aria-hidden="true">grid_on</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">خريطة السيطرة</span>
+        </button>
+
+        <button id="btn-toggle-links" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded bg-surface-container-high text-tertiary border border-tertiary hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">timeline</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">الروابط العصبية</span>
+        </button>
+
+        <button id="btn-sound" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="تفعيل أو كتم الصوت" title="المؤثرات الصوتية" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-neon-cyan border border-outline-variant hover:border-neon-cyan transition-colors duration-state-change">
+          <span id="sound-icon" class="material-symbols-outlined">volume_up</span>
+        </button>
+
+        <button id="btn-rules" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="قواعد اللعبة" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface border border-outline-variant hover:border-electric-blue transition-colors duration-state-change">
+          <span class="material-symbols-outlined">menu_book</span>
+        </button>
+
+        <button id="btn-reset" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container border border-electric-blue hover:bg-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">مباراة جديدة</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Online Multiplayer Room Bar -->
+    <section id="online-room-bar" hidden class="bg-surface-container-low border border-neon-cyan/60 rounded-md px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span id="online-status-dot" class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+        <span id="online-status-text" class="text-label-lg text-on-surface">أنشئ غرفة وأرسل الرمز لصديقك، أو انضم برمز غرفة موجودة</span>
+        <span id="online-role-badge" hidden class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-container-high border border-electric-blue text-electric-blue"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-xs">
+        <button id="btn-create-room" type="button" class="px-gutter-md py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm border border-electric-blue hover:bg-primary transition-colors">
+          إنشاء غرفة أونلاين
+        </button>
+        <div id="room-code-box" hidden class="flex items-center gap-gutter-xs bg-surface-container border border-neon-cyan rounded px-gutter-sm py-1">
+          <span class="text-label-sm text-on-surface-variant">الرمز:</span>
+          <span id="room-code-display" class="tabular-nums text-label-lg text-neon-cyan font-bold select-all">--</span>
+          <button id="btn-copy-room" type="button" class="text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface hover:text-neon-cyan border border-outline-variant">نسخ</button>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <input id="join-room-input" type="text" placeholder="أدخل رمز الغرفة" dir="ltr" class="w-36 px-gutter-sm py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface text-label-sm placeholder:text-outline focus:border-neon-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button id="btn-join-room" type="button" class="px-gutter-md py-1.5 rounded bg-surface-container-high text-neon-cyan font-label text-label-sm border border-neon-cyan hover:bg-surface-container transition-colors">
+            انضمام
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Tactical Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start flex-1">
+
+      <!-- Right Sidebar (RTL Start): Player Status & Victory Trackers -->
+      <aside class="lg:col-span-3 flex flex-col gap-gutter-md">
+        <!-- Turn Banner -->
+        <div id="turn-banner" class="bg-surface-container-low border border-electric-blue rounded-md p-gutter-md flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="turn-dot" data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="inline-block w-3 h-3 rounded-full bg-electric-blue"></span>
+            <div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">الدور الحالي</div>
+              <div id="turn-label" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">اللاعب الأول (Electric Blue)</div>
+            </div>
+          </div>
+          <span id="round-counter" data-design-text-token="label-sm" class="tabular-nums text-label-sm px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface">جولة 1</span>
+        </div>
+
+        <!-- Player 1 Status Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-sm bg-electric-blue"></span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">اللاعب الأول</h2>
+            </div>
+            <span id="p1-core-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-electric-blue border border-electric-blue">CORE آمن</span>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <div class="bg-surface-container rounded p-gutter-sm border border-outline-variant">
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">نقاط السيطرة</div>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span id="p1-control-score" class="tabular-nums text-headline-lg text-electric-blue">0</span>
+                <span class="tabular-nums text-label-sm text-on-surface-variant">/ 28</span>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded p-gutter-sm border border-outline-variant">
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">القطع المتبقية</div>
+              <div id="p1-pieces-count" class="tabular-nums text-headline-lg text-on-surface">8</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+            <div class="flex items-center justify-between text-label-sm">
+              <span class="text-on-surface-variant">سيطرة 28+ (3 جولات)</span>
+              <span id="p1-terr-streak" class="tabular-nums text-neon-cyan">0 / 3</span>
+            </div>
+            <div class="flex items-center justify-between text-label-sm">
+              <span class="text-on-surface-variant">الشبكة العصبية (3 جولات)</span>
+              <span id="p1-net-streak" class="tabular-nums text-neon-cyan">0 / 3</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Player 2 Status Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-sm bg-neon-purple"></span>
+              <h2 id="p2-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">اللاعب الثاني</h2>
+            </div>
+            <span id="p2-core-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-secondary border border-neon-purple">CORE آمن</span>
+          </header>
+
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+            <div class="bg-surface-container rounded p-gutter-sm border border-outline-variant">
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">نقاط السيطرة</div>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span id="p2-control-score" class="tabular-nums text-headline-lg text-neon-purple">0</span>
+                <span class="tabular-nums text-label-sm text-on-surface-variant">/ 28</span>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded p-gutter-sm border border-outline-variant">
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">القطع المتبقية</div>
+              <div id="p2-pieces-count" class="tabular-nums text-headline-lg text-on-surface">8</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+            <div class="flex items-center justify-between text-label-sm">
+              <span class="text-on-surface-variant">سيطرة 28+ (3 جولات)</span>
+              <span id="p2-terr-streak" class="tabular-nums text-secondary">0 / 3</span>
+            </div>
+            <div class="flex items-center justify-between text-label-sm">
+              <span class="text-on-surface-variant">الشبكة العصبية (3 جولات)</span>
+              <span id="p2-net-streak" class="tabular-nums text-secondary">0 / 3</span>
+            </div>
+          </div>
+        </article>
+      </aside>
+
+      <!-- Center Arena: 8x8 Neural Board -->
+      <section class="lg:col-span-6 flex flex-col items-center gap-gutter-sm">
+        <!-- Strategic Objective Mission Bar -->
+        <div class="w-full max-w-[600px] bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-neon-cyan" style="font-size: 18px;">flag</span>
+              <span class="font-title text-label-lg text-on-surface">الهدف الاستراتيجي</span>
+            </div>
+            <span id="tactical-goal-text" class="text-label-sm text-neon-cyan">سيطر على المركز (×2) للوصول إلى 28 نقطة أو اربط 6 قطع حول النواة لـ 3 جولات</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs pt-gutter-xs border-t border-outline-variant/60">
+            <div class="bg-surface-container rounded px-gutter-sm py-gutter-xs flex flex-col gap-1">
+              <div class="flex items-center justify-between text-label-sm">
+                <span class="text-on-surface-variant">1. سيطرة 28+</span>
+                <span id="goal-terr-val" class="tabular-nums text-electric-blue">0/28</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div id="goal-terr-bar" class="h-full bg-electric-blue transition-colors duration-state-change" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded px-gutter-sm py-gutter-xs flex flex-col gap-1">
+              <div class="flex items-center justify-between text-label-sm">
+                <span class="text-on-surface-variant">2. الشبكة (6 قطع)</span>
+                <span id="goal-net-val" class="tabular-nums text-neon-cyan">1/6</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div id="goal-net-bar" class="h-full bg-neon-cyan transition-colors duration-state-change" style="width: 17%;"></div>
+              </div>
+            </div>
+            <div class="bg-surface-container rounded px-gutter-sm py-gutter-xs flex flex-col justify-between">
+              <div class="flex items-center justify-between text-label-sm">
+                <span class="text-on-surface-variant">3. أسر CORE</span>
+                <span id="goal-core-val" class="text-label-sm text-on-surface">آمن</span>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">فوز فوري عند الأسر</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis / Replay Mode Banner -->
+        <div id="analysis-banner" hidden class="w-full max-w-[600px] bg-surface-container-high border border-neon-cyan rounded-md px-gutter-md py-gutter-xs flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-neon-cyan" style="font-size: 18px;">history</span>
+            <span id="analysis-banner-text" class="text-label-sm text-on-surface">وضع تحليل الجولة — حركة #0</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="btn-resume-from-here" type="button" class="px-gutter-sm py-1 rounded-sm bg-surface-container border border-electric-blue text-electric-blue hover:bg-surface-container-lowest text-label-sm transition-colors">
+              استئناف من هنا
+            </button>
+            <button id="btn-return-live" type="button" class="px-gutter-sm py-1 rounded-sm bg-primary-container text-on-primary-container text-label-sm hover:bg-primary transition-colors">
+              العودة للحالي
+            </button>
+          </div>
+        </div>
+
+        <div id="board-frame" class="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md relative board-3d-frame">
+          <!-- Victory / Defeat Overlay -->
+          <div id="victory-overlay" hidden class="absolute inset-0 z-30 bg-cyber-black/85 rounded-lg flex items-center justify-center p-gutter-lg">
+            <div id="result-card" class="w-full max-w-md bg-surface-container-low border-2 border-neon-cyan rounded-lg p-gutter-lg flex flex-col items-center text-center gap-gutter-sm shadow-2xl fx-overlay-pop">
+              <div class="relative flex items-center justify-center mb-1">
+                <span id="result-halo" class="absolute w-20 h-20 rounded-full border-2 border-neon-cyan/50 fx-victory-halo"></span>
+                <span id="result-icon" class="material-symbols-outlined text-neon-cyan relative" style="font-size: 52px;">emoji_events</span>
+              </div>
+              <span id="result-badge" class="font-label text-label-sm px-gutter-md py-1 rounded-full bg-tertiary-container/20 border border-neon-cyan text-neon-cyan">انتصار حاسم</span>
+              <div id="result-title-frame" class="w-full bg-surface-container border border-neon-cyan/50 rounded-md px-gutter-md py-gutter-sm">
+                <h2 id="victory-title" class="font-headline text-display-lg-mobile text-neon-cyan">انتهت المباراة</h2>
+              </div>
+              <p id="victory-reason" class="text-body-md text-on-surface max-w-md"></p>
+              <div id="loss-reason-box" class="w-full bg-error-container/35 border border-magenta/70 rounded-md px-gutter-md py-gutter-sm text-right flex items-start gap-gutter-sm mt-1">
+                <span class="material-symbols-outlined text-magenta shrink-0 mt-0.5" style="font-size: 18px;">warning</span>
+                <div class="flex flex-col gap-0.5">
+                  <span id="loss-reason-title" class="font-label text-label-sm text-on-error-container font-bold">سبب الخسارة</span>
+                  <span id="loss-reason-text" class="text-label-sm text-on-surface"></span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-sm">
+                <button id="btn-analyze-match" type="button" class="px-gutter-md py-gutter-sm rounded bg-surface-container-high text-neon-cyan font-label text-label-lg border border-neon-cyan hover:bg-surface-container transition-colors inline-flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined" style="font-size: 18px;">analytics</span>
+                  تحليل الجولة
+                </button>
+                <button id="btn-play-again" type="button" class="px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-electric-blue hover:bg-primary transition-colors">
+                  العب مرة أخرى
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Board Wrapper with Coordinates & SVG Neural Link Overlay -->
+          <div class="flex items-stretch gap-1.5" dir="ltr">
+            <div class="grid grid-rows-8 text-[11px] tabular-nums text-on-surface-variant select-none items-center justify-items-center w-4 shrink-0">
+              <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+            </div>
+            <div class="flex-1 flex flex-col gap-1">
+              <div class="relative w-full aspect-square">
+                <svg id="neural-links-svg" viewBox="0 0 800 800" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+                <div id="board" class="board-grid-8 w-full h-full gap-1 relative z-20"></div>
+              </div>
+              <div class="grid grid-cols-8 text-[11px] tabular-nums text-on-surface-variant select-none justify-items-center">
+                <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Board Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-md mt-gutter-sm border-t border-outline-variant text-label-sm text-on-surface-variant">
+            <div class="flex items-center gap-gutter-md">
+              <span class="flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-sm border border-neon-cyan bg-tertiary-container/20"></span>المركز الإلكتروني (×2)</span>
+              <span class="flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-neon-cyan"></span>تحرك</span>
+              <span class="flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-magenta"></span>أسر متاح</span>
+            </div>
+            <span id="board-balance-summary" class="tabular-nums text-on-surface">ميزان الرقعة: 0</span>
+          </div>
+          <div id="quick-tip-strip" class="mt-gutter-xs text-[11px] text-on-surface-variant/90 flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-electric-blue" style="font-size: 14px;">tips_and_updates</span>
+            <span>اضغط على أي قطعة لتظهر حركاتها القانونية — يمكنك الضغط على أي حركة في السجل لإعادة تحليلها.</span>
+          </div>
+        </div>
+
+        <!-- Tactical Disruption Cards -->
+        <div class="w-full max-w-[600px] bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-magenta" style="font-size: 18px;">bolt</span>
+              <span class="font-title text-label-lg text-on-surface">أوراق التشويش التكتيكية</span>
+            </div>
+            <span id="card-status-text" class="text-label-sm text-on-surface-variant">اختر ورقة ثم اضغط على قطعة خصم للتشويش (مرة واحدة لكل ورقة)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button id="card-emp" type="button" class="bg-surface-container border border-outline-variant hover:border-magenta rounded p-gutter-xs text-right flex flex-col gap-0.5 transition-colors disabled:opacity-40">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-label text-label-sm text-magenta font-bold">EMP JAM</span>
+                <span id="card-emp-count" class="tabular-nums text-[11px] px-1.5 rounded bg-surface-container-high text-on-surface">1</span>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">تجميد قطعة خصم لدور كامل</span>
+            </button>
+            <button id="card-noise" type="button" class="bg-surface-container border border-outline-variant hover:border-electric-blue rounded p-gutter-xs text-right flex flex-col gap-0.5 transition-colors disabled:opacity-40">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-label text-label-sm text-electric-blue font-bold">SIGNAL NOISE</span>
+                <span id="card-noise-count" class="tabular-nums text-[11px] px-1.5 rounded bg-surface-container-high text-on-surface">1</span>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">إضعاف سيطرة قطعة 50% لدورين</span>
+            </button>
+            <button id="card-sever" type="button" class="bg-surface-container border border-outline-variant hover:border-neon-cyan rounded p-gutter-xs text-right flex flex-col gap-0.5 transition-colors disabled:opacity-40">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-label text-label-sm text-neon-cyan font-bold">LINK BREAKER</span>
+                <span id="card-sever-count" class="tabular-nums text-[11px] px-1.5 rounded bg-surface-container-high text-on-surface">1</span>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">عزل قطعة عن الشبكة لدورين</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Left Sidebar (RTL End): Selected Unit, AI Engine & Match History -->
+      <aside class="lg:col-span-3 flex flex-col gap-gutter-md">
+        <!-- Selected Piece Inspector -->
+        <article class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">معلومات الوحدة</h2>
+            <span id="inspector-badge" class="tabular-nums text-label-sm text-neon-cyan">--</span>
+          </header>
+          <div id="inspector-body" class="text-body-md text-on-surface-variant">
+            اختر قطعة على الرقعة لعرض حركتها القانونية، قوتها، وتأثيرها الرياضي.
+          </div>
+        </article>
+
+        <!-- cyperMEak Intelligence Engine -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">محرك الذكاء cyperMEak</h2>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-tertiary">تحليل وتوقع الحركات</p>
+            </div>
+            <span class="material-symbols-outlined text-tertiary">psychology</span>
+          </header>
+          <p id="ai-suggestion-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            اضغط على &#34;اقترح أفضل حركة&#34; لحساب أفضل نقلة حسب معادلة السيطرة والترابط.
+          </p>
+          <footer class="pt-gutter-xs border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <button id="btn-ai-hint" type="button" class="w-full py-gutter-xs px-gutter-md rounded bg-surface-container-high border border-tertiary text-tertiary hover:bg-surface-container font-label text-label-lg transition-colors">
+              اقترح أفضل حركة
+            </button>
+          </footer>
+        </article>
+
+        <!-- Match History & Round Analysis -->
+        <article class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">سجل وتحليل الجولة</h2>
+            <span id="move-count-badge" class="tabular-nums text-label-sm text-on-surface-variant">0 حركة</span>
+          </header>
+          <div class="flex items-center justify-between gap-1 bg-surface-container rounded p-1 border border-outline-variant">
+            <button id="btn-undo" type="button" title="تراجع عن آخر حركة" class="px-2 py-1 rounded-sm text-label-sm text-electric-blue hover:bg-surface-container-high disabled:opacity-40 transition-colors inline-flex items-center gap-1">
+              <span class="material-symbols-outlined" style="font-size: 16px;">undo</span>
+              <span>تراجع</span>
+            </button>
+            <div class="flex items-center gap-0.5" dir="ltr">
+              <button id="btn-step-start" type="button" title="بداية المباراة" class="w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high disabled:opacity-40 flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined" style="font-size: 16px;">first_page</span>
+              </button>
+              <button id="btn-step-prev" type="button" title="الحركة السابقة" class="w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high disabled:opacity-40 flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_left</span>
+              </button>
+              <button id="btn-step-next" type="button" title="الحركة التالية" class="w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high disabled:opacity-40 flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+              </button>
+              <button id="btn-step-live" type="button" title="الوضع الحالي" class="w-7 h-7 rounded-sm text-neon-cyan hover:bg-surface-container-high disabled:opacity-40 flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined" style="font-size: 16px;">last_page</span>
+              </button>
+            </div>
+          </div>
+          <ul id="match-history" class="flex flex-col gap-gutter-xs max-h-52 overflow-y-auto text-label-sm text-on-surface-variant">
+            <li class="text-outline">لم تبدأ الحركات بعد.</li>
+          </ul>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" hidden class="fixed inset-0 z-50 bg-cyber-black/85 flex items-center justify-center p-gutter-md">
+    <div class="bg-surface-container-low border border-electric-blue rounded-lg max-w-2xl w-full p-gutter-lg flex flex-col gap-gutter-md max-h-[870px] overflow-y-auto" data-stitch-vh="max-h-[870px]===max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+        <h2 class="font-headline text-headline-lg text-on-surface">قوانين لعبة cyperMEak السريعة</h2>
+        <button id="btn-close-rules" type="button" aria-label="إغلاق" class="w-9 h-9 rounded bg-surface-container flex items-center justify-center text-on-surface hover:text-electric-blue">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm text-body-md text-on-surface-variant">
+        <div class="bg-surface-container p-gutter-sm rounded border border-outline-variant"><strong class="text-neon-cyan">CORE (قوة 5):</strong> مربع واحد في أي اتجاه. أسره ينهي المباراة.</div>
+        <div class="bg-surface-container p-gutter-sm rounded border border-outline-variant"><strong class="text-electric-blue">GUARD (قوة 3):</strong> حتى مربعين أفقياً أو عمودياً.</div>
+        <div class="bg-surface-container p-gutter-sm rounded border border-outline-variant"><strong class="text-electric-blue">LINK (قوة 2):</strong> مربع واحد في أي اتجاه. يمنح +1 ترابط للقطع المتجاورة.</div>
+        <div class="bg-surface-container p-gutter-sm rounded border border-outline-variant"><strong class="text-magenta">SHIFT (قوة 3):</strong> حتى مربعين مستقيماً أو قطرياً، ويمكنه القفز فوق قطعة واحدة.</div>
+        <div class="bg-surface-container p-gutter-sm rounded border border-outline-variant"><strong class="text-neon-purple">VISION (قوة 2):</strong> حتى 3 مربعات قطرياً.</div>
+        <div class="bg-surface-container p-gutter-sm rounded border border-outline-variant"><strong class="text-on-surface">UNIT (قوة 1):</strong> مربع واحد للأمام أو جانبياً.</div>
+      </div>
+      <div class="bg-surface-container p-gutter-md rounded border border-outline-variant text-body-md text-on-surface-variant">
+        <strong class="text-neon-cyan block mb-gutter-xs">طرق الفوز الثلاث وأوراق التشويش:</strong>
+        1) <strong>CORE CAPTURE:</strong> أسر نواة الخصم.  | 
+        2) <strong>TERRITORY CONTROL:</strong> الوصول إلى 28+ نقطة سيطرة والاحتفاظ بها 3 جولات متتالية.  | 
+        3) <strong>NEURAL NETWORK:</strong> ربط النواة + الرابطين + 3 قطع صديقة متجاورة (6 قطع) لـ 3 جولات متتالية.  | 
+        <strong>أوراق التشويش:</strong> استخدم EMP JAM أو SIGNAL NOISE أو LINK BREAKER لتعطيل شبكة الخصم!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PIECE_INFO = {
+        CORE:   { nameAr: 'النواة',   power: 5, abbr: 'CORE', desc: 'تتحرك مربعاً واحداً في أي اتجاه. أسرها ينهي المباراة.' },
+        GUARD:  { nameAr: 'الحارس',   power: 3, abbr: 'GRD',  desc: 'يتحرك حتى مربعين أفقياً أو عمودياً.' },
+        LINK:   { nameAr: 'الرابط',   power: 2, abbr: 'LNK',  desc: 'يتحرك مربعاً واحداً في أي اتجاه ويمنح +1 ترابط.' },
+        SHIFT:  { nameAr: 'المتحرك',  power: 3, abbr: 'SHF',  desc: 'يتحرك حتى مربعين مستقيماً أو قطرياً مع قدرة القفز فوق قطعة.' },
+        VISION: { nameAr: 'المراقب',  power: 2, abbr: 'VIS',  desc: 'يتحرك حتى 3 مربعات قطرياً.' },
+        UNIT:   { nameAr: 'الوحدة',   power: 1, abbr: 'UNT',  desc: 'تتحرك مربعاً واحداً للأمام أو جانبياً.' }
+      };
+
+      const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+      let state = {};
+      const net = { peer: null, conn: null, myPlayer: 1, roomId: null, connected: false };
+
+      function createInitialBoard() {
+        const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+        // Player 2 (Purple, top rows 0 & 1, moves down +1)
+        b[0][0] = { p: 2, type: 'GUARD' };
+        b[0][1] = { p: 2, type: 'LINK' };
+        b[0][3] = { p: 2, type: 'CORE' };
+        b[0][6] = { p: 2, type: 'LINK' };
+        b[0][7] = { p: 2, type: 'GUARD' };
+        b[1][0] = { p: 2, type: 'VISION' };
+        b[1][3] = { p: 2, type: 'UNIT' };
+        b[1][6] = { p: 2, type: 'SHIFT' };
+
+        // Player 1 (Electric Blue, bottom rows 7 & 6, moves up -1)
+        b[7][0] = { p: 1, type: 'GUARD' };
+        b[7][1] = { p: 1, type: 'LINK' };
+        b[7][4] = { p: 1, type: 'CORE' };
+        b[7][6] = { p: 1, type: 'LINK' };
+        b[7][7] = { p: 1, type: 'GUARD' };
+        b[6][1] = { p: 1, type: 'SHIFT' };
+        b[6][4] = { p: 1, type: 'UNIT' };
+        b[6][7] = { p: 1, type: 'VISION' };
+        return b;
+      }
+
+      let audioCtx = null;
+      function playSfx(kind) {
+        if (!state.soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (kind === 'select') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.05);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          } else if (kind === 'move') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } else if (kind === 'capture') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.18);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else if (kind === 'win') {
+            [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(freq, now + idx * 0.08);
+              g.gain.setValueAtTime(0.07, now + idx * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.32);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(now + idx * 0.08);
+              o.stop(now + idx * 0.08 + 0.33);
+            });
+          } else if (kind === 'loss') {
+            [392, 329.63, 261.63, 196].forEach((freq, idx) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'sawtooth';
+              o.frequency.setValueAtTime(freq, now + idx * 0.1);
+              g.gain.setValueAtTime(0.055, now + idx * 0.1);
+              g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(now + idx * 0.1);
+              o.stop(now + idx * 0.1 + 0.36);
+            });
+          }
+        } catch (e) {
+          // Ignore audio errors when blocked by browser policy
+        }
+      }
+
+      function makeSnapshot(meta) {
+        return {
+          board: cloneBoard(state.board),
+          turn: state.turn,
+          round: state.round,
+          streaks: {
+            1: { ...state.streaks[1] },
+            2: { ...state.streaks[2] }
+          },
+          cards: {
+            1: { ...state.cards[1] },
+            2: { ...state.cards[2] }
+          },
+          winner: state.winner,
+          winReason: state.winReason,
+          lossReason: state.lossReason,
+          meta: meta || null
+        };
+      }
+
+      function getActiveSnapshot() {
+        if (!state.snapshots || state.snapshots.length === 0) return null;
+        const idx = state.viewIndex !== null ? state.viewIndex : state.snapshots.length - 1;
+        return state.snapshots[idx];
+      }
+
+      function isAnalyzing() {
+        return state.viewIndex !== null && state.viewIndex < state.snapshots.length - 1;
+      }
+
+      function initGame() {
+        state = {
+          board: createInitialBoard(),
+          turn: 1,
+          round: 1,
+          mode: state.mode || 'pvp',
+          soundEnabled: state.soundEnabled !== undefined ? state.soundEnabled : true,
+          selected: null,
+          legalMoves: [],
+          hintMove: null,
+          activeCard: null,
+          showControlMap: state.showControlMap || false,
+          showLinks: state.showLinks !== undefined ? state.showLinks : true,
+          history: [],
+          snapshots: [],
+          viewIndex: null,
+          fxMove: null,
+          winner: null,
+          winReason: '',
+          lossReason: '',
+          streaks: {
+            1: { terr: 0, net: 0 },
+            2: { terr: 0, net: 0 }
+          },
+          cards: {
+            1: { emp: 1, noise: 1, sever: 1 },
+            2: { emp: 1, noise: 1, sever: 1 }
+          }
+        };
+        state.snapshots.push(makeSnapshot(null));
+        document.getElementById('victory-overlay').hidden = true;
+        document.getElementById('analysis-banner').hidden = true;
+        document.getElementById('ai-suggestion-text').textContent = 'اضغط على "اقترح أفضل حركة" لحساب أفضل نقلة حسب معادلة السيطرة والترابط.';
+        renderAll();
+      }
+
+      function inBounds(r, c) {
+        return r >= 0 && r < 8 && c >= 0 && c < 8;
+      }
+
+      function getRawMoves(board, r, c) {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const moves = [];
+        const dirs8 = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        const dirs4 = [[-1,0],[1,0],[0,-1],[0,1]];
+        const dirsDiag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+        if (piece.type === 'CORE' || piece.type === 'LINK') {
+          for (const [dr, dc] of dirs8) {
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc].p !== piece.p)) {
+              moves.push({ r: nr, c: nc });
+            }
+          }
+        } else if (piece.type === 'GUARD') {
+          for (const [dr, dc] of dirs4) {
+            for (let step = 1; step <= 2; step++) {
+              const nr = r + dr * step, nc = c + dc * step;
+              if (!inBounds(nr, nc)) break;
+              if (!board[nr][nc]) {
+                moves.push({ r: nr, c: nc });
+              } else {
+                if (board[nr][nc].p !== piece.p) moves.push({ r: nr, c: nc });
+                break;
+              }
+            }
+          }
+        } else if (piece.type === 'VISION') {
+          for (const [dr, dc] of dirsDiag) {
+            for (let step = 1; step <= 3; step++) {
+              const nr = r + dr * step, nc = c + dc * step;
+              if (!inBounds(nr, nc)) break;
+              if (!board[nr][nc]) {
+                moves.push({ r: nr, c: nc });
+              } else {
+                if (board[nr][nc].p !== piece.p) moves.push({ r: nr, c: nc });
+                break;
+              }
+            }
+          }
+        } else if (piece.type === 'SHIFT') {
+          // Up to 2 squares straight or diagonal, can jump over 1 piece
+          for (const [dr, dc] of dirs8) {
+            const r1 = r + dr, c1 = c + dc;
+            if (inBounds(r1, c1) && (!board[r1][c1] || board[r1][c1].p !== piece.p)) {
+              moves.push({ r: r1, c: c1 });
+            }
+            const r2 = r + dr * 2, c2 = c + dc * 2;
+            if (inBounds(r2, c2) && (!board[r2][c2] || board[r2][c2].p !== piece.p)) {
+              moves.push({ r: r2, c: c2 });
+            }
+          }
+        } else if (piece.type === 'UNIT') {
+          const forward = piece.p === 1 ? -1 : 1;
+          const unitDirs = [[forward, 0], [0, -1], [0, 1]];
+          for (const [dr, dc] of unitDirs) {
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!board[nr][nc] || board[nr][nc].p !== piece.p)) {
+              moves.push({ r: nr, c: nc });
+            }
+          }
+        }
+        return moves;
+      }
+
+      function findCore(board, player) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] && board[r][c].p === player && board[r][c].type === 'CORE') {
+              return { r, c };
+            }
+          }
+        }
+        return null;
+      }
+
+      function isSquareAttacked(board, targetR, targetC, byPlayer) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] && board[r][c].p === byPlayer) {
+              const raw = getRawMoves(board, r, c);
+              if (raw.some(m => m.r === targetR && m.c === targetC)) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function cloneBoard(board) {
+        return board.map(row => row.map(cell => (cell ? { ...cell } : null)));
+      }
+
+      function getLegalMoves(board, r, c) {
+        const piece = board[r][c];
+        if (!piece || piece.jammed > 0) return [];
+        const raw = getRawMoves(board, r, c);
+        const opp = piece.p === 1 ? 2 : 1;
+        return raw.filter(m => {
+          const next = cloneBoard(board);
+          next[m.r][m.c] = next[r][c];
+          next[r][c] = null;
+          // If we captured opponent's CORE directly, it's legal & wins
+          if (board[m.r][m.c] && board[m.r][m.c].type === 'CORE') return true;
+          const myCore = findCore(next, piece.p);
+          if (!myCore) return false;
+          return !isSquareAttacked(next, myCore.r, myCore.c, opp);
+        });
+      }
+
+      function getAllLegalMoves(board, player) {
+        const all = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] && board[r][c].p === player) {
+              const moves = getLegalMoves(board, r, c);
+              for (const m of moves) {
+                all.push({ fromR: r, fromC: c, toR: m.r, toC: m.c });
+              }
+            }
+          }
+        }
+        return all;
+      }
+
+      function computeControlData(board) {
+        const D = { 1: 1.0, 2: 0.5, 3: 0.25 };
+        // Precompute link bonuses per piece
+        const pieceLinkBonus = Array.from({ length: 8 }, () => Array(8).fill(0));
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const pc = board[r][c];
+            if (!pc || pc.jammed > 0 || pc.severed > 0) continue;
+            let linksAdj = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc].p === pc.p && board[nr][nc].type === 'LINK' && !(board[nr][nc].jammed > 0) && !(board[nr][nc].severed > 0)) {
+                  linksAdj++;
+                }
+              }
+            }
+            pieceLinkBonus[r][c] = Math.min(2, linksAdj);
+          }
+        }
+
+        const balance = Array.from({ length: 8 }, () => Array(8).fill(0));
+        let p1Score = 0, p2Score = 0;
+
+        for (let xr = 0; xr < 8; xr++) {
+          for (let xc = 0; xc < 8; xc++) {
+            let s1 = 0, s2 = 0;
+            let t1 = 0, t2 = 0;
+
+            for (let pr = 0; pr < 8; pr++) {
+              for (let pc = 0; pc < 8; pc++) {
+                const piece = board[pr][pc];
+                if (!piece) continue;
+                const dist = Math.max(Math.abs(xr - pr), Math.abs(xc - pc));
+                if (dist >= 1 && dist <= 3) {
+                  let impact = PIECE_INFO[piece.type].power * D[dist];
+                  if (piece.noise > 0) impact *= 0.5;
+                  if (piece.p === 1) {
+                    s1 += impact;
+                    if (pieceLinkBonus[pr][pc] > 0) t1 = Math.min(2, t1 + pieceLinkBonus[pr][pc]);
+                  } else {
+                    s2 += impact;
+                    if (pieceLinkBonus[pr][pc] > 0) t2 = Math.min(2, t2 + pieceLinkBonus[pr][pc]);
+                  }
+                }
+              }
+            }
+
+            const bVal = (s1 + t1) - (s2 + t2);
+            balance[xr][xc] = bVal;
+            const isCenter = xr >= 2 && xr <= 5 && xc >= 2 && xc <= 5;
+            const weight = isCenter ? 2 : 1;
+            if (bVal >= 3 && xr <= 5) p1Score += weight;
+            else if (bVal <= -3 && xr >= 2) p2Score += weight;
+          }
+        }
+
+        return { balance, p1Score, p2Score };
+      }
+
+      function hasNeuralNetwork(board, player) {
+        const core = findCore(board, player);
+        if (!core) return false;
+        const visited = Array.from({ length: 8 }, () => Array(8).fill(false));
+        const queue = [core];
+        visited[core.r][core.c] = true;
+        let linkCount = 0;
+        let otherCount = 0;
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          const pc = board[curr.r][curr.c];
+          if (pc.type === 'LINK') linkCount++;
+          else if (pc.type !== 'CORE') otherCount++;
+
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = curr.r + dr, nc = curr.c + dc;
+              if (inBounds(nr, nc) && !visited[nr][nc] && board[nr][nc] && board[nr][nc].p === player && !(board[nr][nc].jammed > 0) && !(board[nr][nc].severed > 0)) {
+                visited[nr][nc] = true;
+                queue.push({ r: nr, c: nc });
+              }
+            }
+          }
+        }
+        return linkCount >= 2 && otherCount >= 3;
+      }
+
+      function evaluatePosition(board, forPlayer) {
+        const ctrl = computeControlData(board);
+        const opp = forPlayer === 1 ? 2 : 1;
+        const myCtrl = forPlayer === 1 ? ctrl.p1Score : ctrl.p2Score;
+        const oppCtrl = forPlayer === 1 ? ctrl.p2Score : ctrl.p1Score;
+
+        let myMat = 0, oppMat = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const pc = board[r][c];
+            if (!pc) continue;
+            const val = PIECE_INFO[pc.type].power * 3 + (pc.type === 'CORE' ? 100 : 0);
+            if (pc.p === forPlayer) myMat += val;
+            else oppMat += val;
+          }
+        }
+        const netBonus = hasNeuralNetwork(board, forPlayer) ? 18 : 0;
+        const oppCore = findCore(board, opp);
+        const coreAttack = oppCore && isSquareAttacked(board, oppCore.r, oppCore.c, forPlayer) ? 12 : 0;
+        return (myCtrl - oppCtrl) * 1.4 + (myMat - oppMat) + netBonus + coreAttack;
+      }
+
+      function computeBestMove(board, player) {
+        const moves = getAllLegalMoves(board, player);
+        if (moves.length === 0) return null;
+        const opp = player === 1 ? 2 : 1;
+        let bestMove = moves[0];
+        let bestScore = -Infinity;
+
+        for (const m of moves) {
+          const next = cloneBoard(board);
+          const captured = next[m.toR][m.toC];
+          next[m.toR][m.toC] = next[m.fromR][m.fromC];
+          next[m.fromR][m.fromC] = null;
+
+          if (captured && captured.type === 'CORE') {
+            return { move: m, score: 9999 };
+          }
+
+          // 1-ply minimax lookahead
+          const oppMoves = getAllLegalMoves(next, opp);
+          let worstReply = Infinity;
+          if (oppMoves.length === 0) {
+            worstReply = 5000;
+          } else {
+            const sample = oppMoves.slice(0, 14);
+            for (const om of sample) {
+              const next2 = cloneBoard(next);
+              next2[om.toR][om.toC] = next2[om.fromR][om.fromC];
+              next2[om.fromR][om.fromC] = null;
+              const s = evaluatePosition(next2, player);
+              if (s < worstReply) worstReply = s;
+            }
+          }
+          if (worstReply > bestScore) {
+            bestScore = worstReply;
+            bestMove = m;
+          }
+        }
+        return { move: bestMove, score: Math.round(bestScore * 10) / 10 };
+      }
+
+      function triggerBoardImpact() {
+        const frame = document.getElementById('board-frame');
+        if (!frame) return;
+        frame.classList.remove('fx-board-impact');
+        void frame.offsetWidth;
+        frame.classList.add('fx-board-impact');
+      }
+
+      function tickDisruptions(board, player) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const pc = board[r][c];
+            if (pc && pc.p === player) {
+              if (pc.jammed > 0) pc.jammed--;
+              if (pc.noise > 0) pc.noise--;
+              if (pc.severed > 0) pc.severed--;
+            }
+          }
+        }
+      }
+
+      function activateCard(type) {
+        if (state.winner || isAnalyzing()) return;
+        if (state.mode === 'ai' && state.turn === 2) return;
+        if (state.mode === 'online' && (!net.connected || state.turn !== net.myPlayer)) return;
+        if (!state.cards[state.turn] || state.cards[state.turn][type] <= 0) return;
+        state.activeCard = state.activeCard === type ? null : type;
+        state.selected = null;
+        state.legalMoves = [];
+        playSfx('select');
+        renderAll();
+      }
+
+      function applyDisruptionCard(r, c, type, byPlayer, fromRemote = false) {
+        const target = state.board[r][c];
+        if (!target || target.p === byPlayer || target.type === 'CORE') return false;
+        if (!state.cards[byPlayer] || state.cards[byPlayer][type] <= 0) return false;
+
+        state.cards[byPlayer][type]--;
+        const cardNames = { emp: 'EMP JAM', noise: 'SIGNAL NOISE', sever: 'LINK BREAKER' };
+        if (type === 'emp') target.jammed = 1;
+        else if (type === 'noise') target.noise = 2;
+        else if (type === 'sever') target.severed = 2;
+
+        state.activeCard = null;
+        state.fxMove = { fromR: r, fromC: c, toR: r, toC: c, capturedType: cardNames[type], ts: Date.now() };
+        const moveText = `P${byPlayer}: ⚡ ${cardNames[type]} → ${target.type} ${FILES[c]}${8 - r}`;
+        state.history.unshift(moveText);
+        const evalScore = Math.round(evaluatePosition(state.board, 1) * 10) / 10;
+        state.snapshots.push(makeSnapshot({ fromR: r, fromC: c, toR: r, toC: c, capturedType: cardNames[type], moveText, evalScore }));
+        playSfx('capture');
+        triggerBoardImpact();
+        renderAll();
+
+        if (state.mode === 'online' && !fromRemote && net.conn && net.connected) {
+          net.conn.send({ type: 'card', r, c, cardType: type, byPlayer });
+        }
+        return true;
+      }
+
+      function maybeAiUseDisruption() {
+        const aiCards = state.cards[2];
+        if (!aiCards) return;
+        const ctrl = computeControlData(state.board);
+        const p1Threatening = state.streaks[1].terr >= 1 || state.streaks[1].net >= 1 || ctrl.p1Score >= 22 || hasNeuralNetwork(state.board, 1);
+        if (!p1Threatening) return;
+
+        // Pick best P1 non-CORE piece to disrupt
+        let bestTarget = null;
+        let bestVal = -1;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const pc = state.board[r][c];
+            if (!pc || pc.p !== 1 || pc.type === 'CORE') continue;
+            const inCenter = r >= 2 && r <= 5 && c >= 2 && c <= 5 ? 3 : 0;
+            const linkVal = pc.type === 'LINK' ? 5 : 0;
+            const val = PIECE_INFO[pc.type].power + inCenter + linkVal;
+            if (val > bestVal) {
+              bestVal = val;
+              bestTarget = { r, c, pc };
+            }
+          }
+        }
+        if (!bestTarget) return;
+
+        if (aiCards.sever > 0 && (state.streaks[1].net >= 1 || hasNeuralNetwork(state.board, 1))) {
+          // Prefer a LINK piece if available
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const pc = state.board[r][c];
+              if (pc && pc.p === 1 && pc.type === 'LINK' && !(pc.severed > 0)) {
+                applyDisruptionCard(r, c, 'sever', 2);
+                return;
+              }
+            }
+          }
+          applyDisruptionCard(bestTarget.r, bestTarget.c, 'sever', 2);
+        } else if (aiCards.emp > 0 && !(bestTarget.pc.jammed > 0)) {
+          applyDisruptionCard(bestTarget.r, bestTarget.c, 'emp', 2);
+        } else if (aiCards.noise > 0 && !(bestTarget.pc.noise > 0)) {
+          applyDisruptionCard(bestTarget.r, bestTarget.c, 'noise', 2);
+        }
+      }
+
+      function executeMove(fromR, fromC, toR, toC, fromRemote = false) {
+        if (state.winner || isAnalyzing()) return;
+        const piece = state.board[fromR][fromC];
+        if (!piece) return;
+        const target = state.board[toR][toC];
+        const moveText = `P${piece.p}: ${piece.type} ${FILES[fromC]}${8 - fromR} → ${FILES[toC]}${8 - toR}${target ? ' × ' + target.type : ''}`;
+
+        if (state.mode === 'online' && !fromRemote && net.conn && net.connected) {
+          net.conn.send({ type: 'move', fromR, fromC, toR, toC });
+        }
+
+        state.board[toR][toC] = piece;
+        state.board[fromR][fromC] = null;
+        state.selected = null;
+        state.legalMoves = [];
+        state.hintMove = null;
+        state.activeCard = null;
+        state.fxMove = { fromR, fromC, toR, toC, capturedType: target ? target.type : null, ts: Date.now() };
+        state.history.unshift(moveText);
+
+        if (target) {
+          playSfx('capture');
+          triggerBoardImpact();
+        } else {
+          playSfx('move');
+        }
+
+        const evalScore = Math.round(evaluatePosition(state.board, 1) * 10) / 10;
+        const moveMeta = { fromR, fromC, toR, toC, capturedType: target ? target.type : null, moveText, evalScore };
+
+        // Check immediate CORE capture
+        if (target && target.type === 'CORE') {
+          state.winner = piece.p;
+          state.winReason = `أسر النواة الرئيسية (CORE CAPTURE) بواسطة ${piece.p === 1 ? 'اللاعب الأول' : (state.mode === 'ai' ? 'محرك cyperMEak AI' : 'اللاعب الثاني')}!`;
+          state.lossReason = `سقوط النواة الرئيسية (CORE) وعدم حمايتها من الاختراق المباشر عند المربع ${FILES[toC]}${8 - toR}.`;
+          state.snapshots.push(makeSnapshot(moveMeta));
+          playSfx((state.mode === 'ai' && state.winner === 2) || (state.mode === 'online' && state.winner !== net.myPlayer) ? 'loss' : 'win');
+          renderAll();
+          return;
+        }
+
+        // End of Player 2's turn -> complete full round check
+        const ctrl = computeControlData(state.board);
+        if (state.turn === 2) {
+          for (const p of [1, 2]) {
+            const score = p === 1 ? ctrl.p1Score : ctrl.p2Score;
+            state.streaks[p].terr = score >= 28 ? state.streaks[p].terr + 1 : 0;
+            state.streaks[p].net = hasNeuralNetwork(state.board, p) ? state.streaks[p].net + 1 : 0;
+
+            if (state.streaks[p].terr >= 3) {
+              state.winner = p;
+              state.winReason = `السيطرة على الرقعة (TERRITORY CONTROL) — 28+ نقطة لـ 3 جولات متتالية!`;
+              state.lossReason = `فشل كسر سيطرة الخصم على المربعات المركزية والحفاظ على التوازن (28+ نقطة لـ 3 جولات متتالية).`;
+              state.snapshots.push(makeSnapshot(moveMeta));
+              playSfx((state.mode === 'ai' && state.winner === 2) || (state.mode === 'online' && state.winner !== net.myPlayer) ? 'loss' : 'win');
+              renderAll();
+              return;
+            }
+            if (state.streaks[p].net >= 3) {
+              state.winner = p;
+              state.winReason = `الشبكة العصبية المتصلة (NEURAL NETWORK) لـ 3 جولات متتالية!`;
+              state.lossReason = `السماح للخصم بإكمال وتثبيت شبكته العصبية المتصلة (6 قطع) حول النواة لـ 3 جولات متتالية.`;
+              state.snapshots.push(makeSnapshot(moveMeta));
+              playSfx((state.mode === 'ai' && state.winner === 2) || (state.mode === 'online' && state.winner !== net.myPlayer) ? 'loss' : 'win');
+              renderAll();
+              return;
+            }
+          }
+          state.round++;
+        }
+
+        // Tick down disruption timers on the player who just finished their turn
+        tickDisruptions(state.board, state.turn);
+
+        state.turn = state.turn === 1 ? 2 : 1;
+
+        // Check if next player has no legal moves
+        if (getAllLegalMoves(state.board, state.turn).length === 0) {
+          state.winner = state.turn === 1 ? 2 : 1;
+          state.winReason = `محاصرة النواة وعدم توفر أي حركة قانونية!`;
+          state.lossReason = `انسداد جميع المسارات القانونية المتاحة وتعرّض النواة للحصار الكامل دون أي نقلة آمنة.`;
+          state.snapshots.push(makeSnapshot(moveMeta));
+          playSfx((state.mode === 'ai' && state.winner === 2) || (state.mode === 'online' && state.winner !== net.myPlayer) ? 'loss' : 'win');
+          renderAll();
+          return;
+        }
+
+        state.snapshots.push(makeSnapshot(moveMeta));
+        renderAll();
+
+        if (!state.winner && state.mode === 'ai' && state.turn === 2) {
+          setTimeout(() => {
+            if (state.winner || isAnalyzing() || state.turn !== 2) return;
+            maybeAiUseDisruption();
+            const res = computeBestMove(state.board, 2);
+            if (res && res.move) {
+              executeMove(res.move.fromR, res.move.fromC, res.move.toR, res.move.toC);
+            }
+          }, 360);
+        }
+      }
+
+      function stepTo(idx) {
+        if (!state.snapshots || state.snapshots.length === 0) return;
+        const clamped = Math.max(0, Math.min(state.snapshots.length - 1, idx));
+        state.viewIndex = clamped === state.snapshots.length - 1 ? null : clamped;
+        state.selected = null;
+        state.legalMoves = [];
+        state.hintMove = null;
+        state.activeCard = null;
+        state.fxMove = null;
+        if (state.viewIndex !== null) {
+          document.getElementById('victory-overlay').hidden = true;
+        }
+        renderAll();
+      }
+
+      function undoMove() {
+        if (!state.snapshots || state.snapshots.length <= 1) return;
+        if (isAnalyzing()) {
+          state.viewIndex = null;
+        }
+        let stepsToPop = 1;
+        if (state.mode === 'ai' && state.turn === 1 && state.snapshots.length > 2) {
+          stepsToPop = 2;
+        }
+        for (let i = 0; i < stepsToPop && state.snapshots.length > 1; i++) {
+          state.snapshots.pop();
+          state.history.shift();
+        }
+        const latest = state.snapshots[state.snapshots.length - 1];
+        state.board = cloneBoard(latest.board);
+        state.turn = latest.turn;
+        state.round = latest.round;
+        state.streaks = { 1: { ...latest.streaks[1] }, 2: { ...latest.streaks[2] } };
+        state.cards = latest.cards ? { 1: { ...latest.cards[1] }, 2: { ...latest.cards[2] } } : { 1: { emp: 1, noise: 1, sever: 1 }, 2: { emp: 1, noise: 1, sever: 1 } };
+        state.winner = latest.winner;
+        state.winReason = latest.winReason;
+        state.lossReason = latest.lossReason || '';
+        state.selected = null;
+        state.legalMoves = [];
+        state.hintMove = null;
+        state.activeCard = null;
+        state.fxMove = null;
+        state.viewIndex = null;
+        document.getElementById('victory-overlay').hidden = !state.winner;
+        playSfx('select');
+        renderAll();
+      }
+
+      function resumeFromHere() {
+        if (state.viewIndex === null) return;
+        const cut = state.viewIndex + 1;
+        const removed = state.snapshots.length - cut;
+        state.snapshots = state.snapshots.slice(0, cut);
+        state.history = state.history.slice(removed);
+        const snap = state.snapshots[state.snapshots.length - 1];
+        state.board = cloneBoard(snap.board);
+        state.turn = snap.turn;
+        state.round = snap.round;
+        state.streaks = { 1: { ...snap.streaks[1] }, 2: { ...snap.streaks[2] } };
+        state.cards = snap.cards ? { 1: { ...snap.cards[1] }, 2: { ...snap.cards[2] } } : { 1: { emp: 1, noise: 1, sever: 1 }, 2: { emp: 1, noise: 1, sever: 1 } };
+        state.winner = snap.winner;
+        state.winReason = snap.winReason;
+        state.lossReason = snap.lossReason || '';
+        state.viewIndex = null;
+        state.selected = null;
+        state.legalMoves = [];
+        state.hintMove = null;
+        state.activeCard = null;
+        state.fxMove = null;
+        document.getElementById('victory-overlay').hidden = !state.winner;
+        playSfx('select');
+        renderAll();
+      }
+
+      function onSquareClick(r, c) {
+        if (state.winner || isAnalyzing()) return;
+        if (state.mode === 'ai' && state.turn === 2) return;
+        if (state.mode === 'online' && (!net.connected || state.turn !== net.myPlayer)) return;
+
+        if (state.activeCard) {
+          const target = state.board[r][c];
+          if (target && target.p !== state.turn && target.type !== 'CORE') {
+            applyDisruptionCard(r, c, state.activeCard, state.turn);
+            return;
+          }
+          // Clicking elsewhere cancels card selection
+          state.activeCard = null;
+          renderAll();
+          return;
+        }
+
+        const isLegalTarget = state.legalMoves.some(m => m.r === r && m.c === c);
+        if (state.selected && isLegalTarget) {
+          executeMove(state.selected.r, state.selected.c, r, c);
+          return;
+        }
+
+        const clicked = state.board[r][c];
+        if (clicked && clicked.p === state.turn) {
+          state.selected = { r, c };
+          state.legalMoves = getLegalMoves(state.board, r, c);
+          playSfx('select');
+          updateInspector(clicked, r, c, state.legalMoves);
+          renderBoard();
+        } else {
+          state.selected = null;
+          state.legalMoves = [];
+          renderBoard();
+        }
+      }
+
+      function updateInspector(piece, r, c, legalMoves) {
+        const info = PIECE_INFO[piece.type];
+        const isCenter = r >= 2 && r <= 5 && c >= 2 && c <= 5;
+        const captures = (legalMoves || []).filter(m => state.board[m.r][m.c]).length;
+        document.getElementById('inspector-badge').textContent = `${piece.type} · ${FILES[c]}${8 - r}`;
+        document.getElementById('inspector-body').innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <strong class="text-on-surface">${info.nameAr} (${info.abbr})</strong>
+            <span class="tabular-nums text-label-sm px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-neon-cyan">قوة ${info.power}</span>
+          </div>
+          <p class="text-label-sm text-on-surface-variant mb-2">${info.desc}</p>
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-on-surface">${legalMoves ? legalMoves.length : 0} حركة متاحة</span>
+            ${captures > 0 ? `<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container">${captures} تهديد أسر</span>` : ''}
+            ${isCenter ? `<span class="px-2 py-0.5 rounded bg-tertiary-container/20 border border-neon-cyan text-neon-cyan">في المركز (×2)</span>` : ''}
+          </div>
+        `;
+      }
+
+      function renderNeuralLinks(boardOverride) {
+        const activeBoard = boardOverride || (getActiveSnapshot() ? getActiveSnapshot().board : state.board);
+        const svg = document.getElementById('neural-links-svg');
+        svg.innerHTML = '';
+        if (!state.showLinks) return;
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const pc = activeBoard[r][c];
+            if (!pc || pc.type !== 'LINK' || pc.jammed > 0 || pc.severed > 0) continue;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (inBounds(nr, nc) && activeBoard[nr][nc] && activeBoard[nr][nc].p === pc.p && !(activeBoard[nr][nc].jammed > 0) && !(activeBoard[nr][nc].severed > 0)) {
+                  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                  line.setAttribute('x1', c * 100 + 50);
+                  line.setAttribute('y1', r * 100 + 50);
+                  line.setAttribute('x2', nc * 100 + 50);
+                  line.setAttribute('y2', nr * 100 + 50);
+                  line.setAttribute('stroke', pc.p === 1 ? '#00FFE0' : '#A855F7');
+                  line.setAttribute('stroke-width', '3');
+                  line.setAttribute('stroke-opacity', '0.65');
+                  line.setAttribute('stroke-dasharray', '6 4');
+                  svg.appendChild(line);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function renderBoard() {
+        const snap = getActiveSnapshot();
+        const activeBoard = snap ? snap.board : state.board;
+        const activeMeta = snap ? snap.meta : null;
+        const activeTurn = snap ? snap.turn : state.turn;
+        const analyzing = isAnalyzing();
+        const boardEl = document.getElementById('board');
+        boardEl.innerHTML = '';
+        const ctrl = computeControlData(activeBoard);
+
+        const p1Core = findCore(activeBoard, 1);
+        const p2Core = findCore(activeBoard, 2);
+        const p1Threat = p1Core && isSquareAttacked(activeBoard, p1Core.r, p1Core.c, 2);
+        const p2Threat = p2Core && isSquareAttacked(activeBoard, p2Core.r, p2Core.c, 1);
+
+        const showFreshFx = !analyzing && state.fxMove && (Date.now() - state.fxMove.ts < 900);
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const sq = document.createElement('button');
+            sq.type = 'button';
+            const isCenter = r >= 2 && r <= 5 && c >= 2 && c <= 5;
+            const isSelected = !analyzing && state.selected && state.selected.r === r && state.selected.c === c;
+            const isLegal = !analyzing && state.legalMoves.some(m => m.r === r && m.c === c);
+            const isHintFrom = !analyzing && state.hintMove && state.hintMove.fromR === r && state.hintMove.fromC === c;
+            const isHintTo = !analyzing && state.hintMove && state.hintMove.toR === r && state.hintMove.toC === c;
+            const isLastFrom = activeMeta && activeMeta.fromR === r && activeMeta.fromC === c;
+            const isLastTo = activeMeta && activeMeta.toR === r && activeMeta.toC === c;
+            const piece = activeBoard[r][c];
+            const bVal = ctrl.balance[r][c];
+            const isCardTarget = !analyzing && state.activeCard && piece && piece.p !== activeTurn && piece.type !== 'CORE';
+
+            let bgClass = isCenter ? 'bg-surface-container-high border-neon-cyan/40' : 'bg-surface-container-low border-outline-variant/60';
+            if (state.showControlMap) {
+              if (bVal >= 2) bgClass = 'bg-primary-container/25 border-electric-blue';
+              else if (bVal <= -2) bgClass = 'bg-secondary-container/35 border-neon-purple';
+            }
+
+            if (isLastFrom) bgClass += ' bg-electric-blue/10 border-electric-blue/60';
+            if (isLastTo) bgClass += ' ring-1 ring-neon-cyan/80';
+            if (isSelected) bgClass += ' ring-2 ring-electric-blue';
+            if (isHintFrom || isHintTo) bgClass += ' ring-2 ring-neon-cyan';
+            if (isCardTarget) bgClass += ' ring-2 ring-magenta bg-error-container/20';
+
+            sq.className = `relative aspect-square rounded-sm border flex items-center justify-center transition-colors duration-state-change ${bgClass}`;
+            sq.addEventListener('click', () => onSquareClick(r, c));
+
+            if (state.showControlMap && !piece) {
+              const valSpan = document.createElement('span');
+              valSpan.className = `tabular-nums text-label-sm ${bVal >= 2 ? 'text-electric-blue' : bVal <= -2 ? 'text-neon-purple' : 'text-outline'}`;
+              valSpan.textContent = (bVal > 0 ? '+' : '') + Math.round(bVal * 10) / 10;
+              sq.appendChild(valSpan);
+            }
+
+            if (piece) {
+              const isCoreDanger = (piece.type === 'CORE' && ((piece.p === 1 && p1Threat) || (piece.p === 2 && p2Threat)));
+              const accent = piece.p === 1 ? '#00B8FF' : '#A855F7';
+              const hi = piece.p === 1 ? '#88D0FF' : '#DDB7FF';
+              const darkFacet = piece.p === 1 ? '#004563' : '#490080';
+
+              const svgMap = {
+                CORE: `<svg viewBox="0 0 36 36" class="w-6 h-6 drop-shadow"><polygon points="18,2 32,10 32,26 18,34 4,26 4,10" fill="${darkFacet}" stroke="${accent}" stroke-width="2"/><polygon points="18,2 32,10 18,18 4,10" fill="${hi}" fill-opacity="0.35"/><circle cx="18" cy="18" r="5" fill="#00FFE0"/></svg>`,
+                GUARD: `<svg viewBox="0 0 36 36" class="w-6 h-6 drop-shadow"><path d="M18 3L31 8V18C31 26 25 31.5 18 34C11 31.5 5 26 5 18V8L18 3Z" fill="${darkFacet}" stroke="${accent}" stroke-width="2"/><path d="M18 3L31 8V18C31 26 25 31.5 18 34V3Z" fill="${hi}" fill-opacity="0.22"/><rect x="13" y="13" width="10" height="10" rx="1.5" fill="#C8D0DC" fill-opacity="0.85"/></svg>`,
+                LINK: `<svg viewBox="0 0 36 36" class="w-6 h-6 drop-shadow"><line x1="10" y1="18" x2="26" y2="9" stroke="#C8D0DC" stroke-width="2.5"/><line x1="10" y1="18" x2="26" y2="27" stroke="#C8D0DC" stroke-width="2.5"/><circle cx="10" cy="18" r="5" fill="#00FFE0" stroke="#090B14" stroke-width="1.5"/><circle cx="26" cy="9" r="4.5" fill="${hi}" stroke="${accent}" stroke-width="1.5"/><circle cx="26" cy="27" r="4.5" fill="${hi}" stroke="${accent}" stroke-width="1.5"/></svg>`,
+                SHIFT: `<svg viewBox="0 0 36 36" class="w-6 h-6 drop-shadow"><polygon points="18,3 33,18 18,33 3,18" fill="${darkFacet}" stroke="#FF2E93" stroke-width="2"/><polygon points="18,3 33,18 18,18" fill="${hi}" fill-opacity="0.3"/><path d="M12 18H24M24 18L19 13M24 18L19 23" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+                VISION: `<svg viewBox="0 0 36 36" class="w-6 h-6 drop-shadow"><path d="M3 18C8 9 28 9 33 18C28 27 8 27 3 18Z" fill="${darkFacet}" stroke="${accent}" stroke-width="2"/><circle cx="18" cy="18" r="5.5" fill="#00FFE0"/><circle cx="18" cy="18" r="2.2" fill="#090B14"/></svg>`,
+                UNIT: `<svg viewBox="0 0 36 36" class="w-6 h-6 drop-shadow"><polygon points="18,5 30,12 30,25 18,32 6,25 6,12" fill="${darkFacet}" stroke="${accent}" stroke-width="2"/><polygon points="18,5 30,12 18,19 6,12" fill="${hi}" fill-opacity="0.38"/><polygon points="18,19 30,12 30,25 18,32" fill="${accent}" fill-opacity="0.25"/></svg>`
+              };
+
+              const isFreshLand = showFreshFx && state.fxMove.toR === r && state.fxMove.toC === c;
+              const statusTag = piece.jammed > 0 ? 'JAM' : (piece.severed > 0 ? 'CUT' : (piece.noise > 0 ? '50%' : ''));
+              const statusBadge = statusTag ? `<span class="absolute -bottom-1.5 -left-1.5 px-1 rounded bg-error-container text-on-error-container text-[8px] font-bold border border-magenta leading-tight">${statusTag}</span>` : '';
+              const token = document.createElement('div');
+              token.className = `piece-3d ${piece.p === 1 ? 'piece-3d-p1' : 'piece-3d-p2'} ${isCoreDanger ? 'piece-3d-danger' : ''} ${piece.jammed > 0 ? 'opacity-65' : ''} ${isFreshLand ? 'fx-piece-land' : ''}`;
+              token.innerHTML = `
+                ${svgMap[piece.type]}
+                <span class="font-label text-[10px] font-bold tracking-wider text-on-surface leading-none mt-0.5">${PIECE_INFO[piece.type].abbr}</span>
+                <span class="tabular-nums absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-cyber-black border border-outline-variant text-[10px] font-bold text-neon-cyan flex items-center justify-center">${PIECE_INFO[piece.type].power}</span>
+                ${statusBadge}
+              `;
+              sq.appendChild(token);
+            }
+
+            if (showFreshFx && state.fxMove.capturedType && state.fxMove.toR === r && state.fxMove.toC === c) {
+              const ring = document.createElement('span');
+              ring.className = 'absolute inset-1 rounded-full border-2 border-magenta pointer-events-none fx-capture-ring z-30';
+              sq.appendChild(ring);
+
+              const badge = document.createElement('span');
+              badge.className = 'absolute -top-2 z-30 px-1.5 py-0.5 rounded bg-error-container text-on-error-container text-[9px] font-bold pointer-events-none fx-capture-float';
+              badge.textContent = `× ${state.fxMove.capturedType}`;
+              sq.appendChild(badge);
+            }
+
+            if (isLegal) {
+              const dot = document.createElement('span');
+              dot.className = `absolute w-3.5 h-3.5 rounded-full pointer-events-none z-30 ${piece ? 'bg-magenta ring-2 ring-on-surface' : 'bg-neon-cyan/90 ring-2 ring-cyber-black'}`;
+              sq.appendChild(dot);
+            }
+
+            boardEl.appendChild(sq);
+          }
+        }
+        renderNeuralLinks(activeBoard);
+      }
+
+      function renderAll() {
+        const snap = getActiveSnapshot();
+        const activeBoard = snap ? snap.board : state.board;
+        const activeTurn = snap ? snap.turn : state.turn;
+        const activeRound = snap ? snap.round : state.round;
+        const activeStreaks = snap ? snap.streaks : state.streaks;
+        const analyzing = isAnalyzing();
+        const currentViewIdx = state.viewIndex !== null ? state.viewIndex : state.snapshots.length - 1;
+
+        const ctrl = computeControlData(activeBoard);
+        let p1Count = 0, p2Count = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (activeBoard[r][c]) {
+              if (activeBoard[r][c].p === 1) p1Count++;
+              else p2Count++;
+            }
+          }
+        }
+
+        document.getElementById('p1-control-score').textContent = ctrl.p1Score;
+        document.getElementById('p2-control-score').textContent = ctrl.p2Score;
+        document.getElementById('p1-pieces-count').textContent = p1Count;
+        document.getElementById('p2-pieces-count').textContent = p2Count;
+        document.getElementById('p1-terr-streak').textContent = `${activeStreaks[1].terr} / 3`;
+        document.getElementById('p1-net-streak').textContent = `${activeStreaks[1].net} / 3`;
+        document.getElementById('p2-terr-streak').textContent = `${activeStreaks[2].terr} / 3`;
+        document.getElementById('p2-net-streak').textContent = `${activeStreaks[2].net} / 3`;
+        document.getElementById('round-counter').textContent = `جولة ${activeRound}`;
+
+        const diff = ctrl.p1Score - ctrl.p2Score;
+        document.getElementById('board-balance-summary').textContent = `ميزان السيطرة: ${diff > 0 ? '+' : ''}${diff}`;
+
+        const p1Core = findCore(activeBoard, 1);
+        const p2Core = findCore(activeBoard, 2);
+        const p1Threat = p1Core && isSquareAttacked(activeBoard, p1Core.r, p1Core.c, 2);
+        const p2Threat = p2Core && isSquareAttacked(activeBoard, p2Core.r, p2Core.c, 1);
+
+        const p1Badge = document.getElementById('p1-core-badge');
+        p1Badge.textContent = p1Threat ? 'CORE مهددة!' : 'CORE آمن';
+        p1Badge.className = `font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${p1Threat ? 'bg-error-container text-on-error-container' : 'bg-surface-container-high text-electric-blue border border-electric-blue'}`;
+
+        const p2Badge = document.getElementById('p2-core-badge');
+        p2Badge.textContent = p2Threat ? 'CORE مهددة!' : 'CORE آمن';
+        p2Badge.className = `font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full ${p2Threat ? 'bg-error-container text-on-error-container' : 'bg-surface-container-high text-secondary border border-neon-purple'}`;
+
+        document.getElementById('turn-label').textContent = activeTurn === 1
+          ? 'اللاعب الأول (Electric Blue)'
+          : (state.mode === 'ai' ? 'محرك cyperMEak (Neon Purple)' : 'اللاعب الثاني (Neon Purple)');
+        document.getElementById('turn-dot').className = `inline-block w-3 h-3 rounded-full ${activeTurn === 1 ? 'bg-electric-blue' : 'bg-neon-purple'}`;
+        document.getElementById('turn-banner').className = `bg-surface-container-low rounded-md p-gutter-md flex items-center justify-between border ${activeTurn === 1 ? 'border-electric-blue' : 'border-neon-purple'}`;
+
+        // Analysis banner
+        const analysisBanner = document.getElementById('analysis-banner');
+        if (analyzing) {
+          analysisBanner.hidden = false;
+          const evalTxt = snap && snap.meta ? ` · تقييم E(s): ${snap.meta.evalScore > 0 ? '+' : ''}${snap.meta.evalScore}` : '';
+          document.getElementById('analysis-banner-text').textContent = `وضع تحليل الحركة #${currentViewIdx} من ${state.snapshots.length - 1}${evalTxt}`;
+        } else {
+          analysisBanner.hidden = true;
+        }
+
+        // Update Strategic Objective HUD for active player
+        const activeCtrl = activeTurn === 1 ? ctrl.p1Score : ctrl.p2Score;
+        const terrPct = Math.min(100, Math.round((activeCtrl / 28) * 100));
+        document.getElementById('goal-terr-val').textContent = `${activeCtrl}/28`;
+        document.getElementById('goal-terr-bar').style.width = `${terrPct}%`;
+
+        // Count connected pieces around active player's CORE (excluding jammed/severed)
+        const activeCore = activeTurn === 1 ? p1Core : p2Core;
+        let netConnected = 0;
+        if (activeCore) {
+          const vis = Array.from({ length: 8 }, () => Array(8).fill(false));
+          const q = [activeCore];
+          vis[activeCore.r][activeCore.c] = true;
+          while (q.length > 0) {
+            const cur = q.shift();
+            netConnected++;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = cur.r + dr, nc = cur.c + dc;
+                if (inBounds(nr, nc) && !vis[nr][nc] && activeBoard[nr][nc] && activeBoard[nr][nc].p === activeTurn && !(activeBoard[nr][nc].jammed > 0) && !(activeBoard[nr][nc].severed > 0)) {
+                  vis[nr][nc] = true;
+                  q.push({ r: nr, c: nc });
+                }
+              }
+            }
+          }
+        }
+        const netDisplay = Math.min(6, netConnected);
+        document.getElementById('goal-net-val').textContent = `${netDisplay}/6`;
+        document.getElementById('goal-net-bar').style.width = `${Math.round((netDisplay / 6) * 100)}%`;
+
+        const oppThreatened = activeTurn === 1 ? p2Threat : p1Threat;
+        const goalCoreEl = document.getElementById('goal-core-val');
+        goalCoreEl.textContent = oppThreatened ? 'فرصة أسر!' : 'محمي';
+        goalCoreEl.className = `text-label-sm ${oppThreatened ? 'text-magenta font-bold' : 'text-on-surface'}`;
+
+        const goalMsg = document.getElementById('tactical-goal-text');
+        if (oppThreatened) {
+          goalMsg.textContent = 'فرصة حاسمة: نواة الخصم مكشوفة — اقتنصها الآن للفوز الفوري!';
+        } else if (activeCtrl >= 28) {
+          goalMsg.textContent = 'ممتاز! حافظ على 28+ نقطة سيطرة لـ 3 جولات متتالية للفوز.';
+        } else if (hasNeuralNetwork(activeBoard, activeTurn)) {
+          goalMsg.textContent = 'الشبكة العصبية مكتملة! حافظ على ترابطها لـ 3 جولات متتالية للفوز.';
+        } else if (activeCtrl >= 18) {
+          goalMsg.textContent = `أنت قريب من الهدف (${activeCtrl}/28 نقطة) — عزّز وجودك في المركز الإلكتروني (×2) أو استعمل ورقة تشويش.`;
+        } else {
+          goalMsg.textContent = 'سيطر على المركز (×2) لـ 28 نقطة أو اربط 6 قطع حول النواة — استخدم أوراق التشويش لتعطيل الخصم.';
+        }
+
+        // Disruption Cards HUD
+        const activeCards = (snap && snap.cards) ? snap.cards[activeTurn] : state.cards[activeTurn];
+        const canUseCards = !state.winner && !analyzing && !(state.mode === 'ai' && activeTurn === 2) && !(state.mode === 'online' && (!net.connected || activeTurn !== net.myPlayer));
+        ['emp', 'noise', 'sever'].forEach(type => {
+          const btn = document.getElementById(`card-${type}`);
+          const countEl = document.getElementById(`card-${type}-count`);
+          const count = activeCards ? activeCards[type] : 0;
+          countEl.textContent = count;
+          btn.disabled = !canUseCards || count <= 0;
+          btn.classList.toggle('ring-2', state.activeCard === type);
+          btn.classList.toggle('ring-magenta', state.activeCard === type);
+        });
+        const cardStatus = document.getElementById('card-status-text');
+        if (state.activeCard) {
+          cardStatus.textContent = 'اضغط الآن على أي قطعة خصم (عدا CORE) لتفعيل التشويش!';
+          cardStatus.className = 'text-label-sm text-magenta font-bold';
+        } else {
+          cardStatus.textContent = 'اختر ورقة ثم اضغط على قطعة خصم للتشويش (مرة واحدة لكل ورقة)';
+          cardStatus.className = 'text-label-sm text-on-surface-variant';
+        }
+
+        // Match History & Replay Controls
+        document.getElementById('btn-undo').disabled = state.snapshots.length <= 1;
+        document.getElementById('btn-step-start').disabled = currentViewIdx <= 0;
+        document.getElementById('btn-step-prev').disabled = currentViewIdx <= 0;
+        document.getElementById('btn-step-next').disabled = currentViewIdx >= state.snapshots.length - 1;
+        document.getElementById('btn-step-live').disabled = currentViewIdx >= state.snapshots.length - 1;
+
+        const histEl = document.getElementById('match-history');
+        document.getElementById('move-count-badge').textContent = `${state.history.length} حركة`;
+        if (state.history.length === 0) {
+          histEl.innerHTML = '<li class="text-outline">لم تبدأ الحركات بعد.</li>';
+        } else {
+          histEl.innerHTML = state.history.map((h, i) => {
+            const snapIdx = state.history.length - i;
+            const s = state.snapshots[snapIdx];
+            const isViewing = currentViewIdx === snapIdx;
+            const evalBadge = s && s.meta ? `<span class="tabular-nums text-[10px] ${s.meta.evalScore >= 0 ? 'text-electric-blue' : 'text-secondary'}">${s.meta.evalScore > 0 ? '+' : ''}${s.meta.evalScore}</span>` : '';
+            return `<li>
+              <button type="button" data-snap-idx="${snapIdx}" class="w-full text-right tabular-nums py-1 px-1.5 rounded-sm border flex items-center justify-between gap-1 transition-colors ${isViewing ? 'bg-surface-container-high border-neon-cyan text-on-surface' : 'border-transparent border-b-outline-variant/40 hover:bg-surface-container'}">
+                <span class="truncate">${h}</span>
+                <span class="flex items-center gap-1.5 shrink-0">${evalBadge}<span class="text-outline">#${snapIdx}</span></span>
+              </button>
+            </li>`;
+          }).join('');
+          histEl.querySelectorAll('button[data-snap-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              stepTo(parseInt(btn.getAttribute('data-snap-idx'), 10));
+            });
+          });
+        }
+
+        if (state.winner && !analyzing && state.viewIndex === null) {
+          const isDefeat = state.mode === 'ai' && state.winner === 2;
+          const loserLabel = state.winner === 1 ? (state.mode === 'ai' ? 'محرك cyperMEak AI' : 'اللاعب الثاني') : 'اللاعب الأول';
+          const winnerLabel = state.winner === 1 ? 'اللاعب الأول (Electric Blue)' : (state.mode === 'ai' ? 'محرك cyperMEak (Neon Purple)' : 'اللاعب الثاني (Neon Purple)');
+
+          const overlay = document.getElementById('victory-overlay');
+          const card = document.getElementById('result-card');
+          const titleFrame = document.getElementById('result-title-frame');
+          const halo = document.getElementById('result-halo');
+          const icon = document.getElementById('result-icon');
+          const badge = document.getElementById('result-badge');
+          const title = document.getElementById('victory-title');
+          const reason = document.getElementById('victory-reason');
+          const lossTitle = document.getElementById('loss-reason-title');
+          const lossText = document.getElementById('loss-reason-text');
+
+          overlay.hidden = false;
+          if (isDefeat) {
+            card.className = 'w-full max-w-md bg-surface-container-low border-2 border-magenta rounded-lg p-gutter-lg flex flex-col items-center text-center gap-gutter-sm shadow-2xl fx-overlay-pop';
+            titleFrame.className = 'w-full bg-error-container/25 border border-magenta/60 rounded-md px-gutter-md py-gutter-sm';
+            halo.className = 'absolute w-20 h-20 rounded-full border-2 border-magenta/70 fx-defeat-halo';
+            icon.textContent = 'crisis_alert';
+            icon.className = 'material-symbols-outlined text-magenta relative';
+            badge.textContent = 'هزيمة — اختراق الشبكة';
+            badge.className = 'font-label text-label-sm px-gutter-md py-1 rounded-full bg-error-container/60 border border-magenta text-on-error-container';
+            title.className = 'font-headline text-display-lg-mobile text-error';
+            title.textContent = 'هزيمة! تفوّق محرك cyperMEak';
+          } else {
+            card.className = 'w-full max-w-md bg-surface-container-low border-2 border-neon-cyan rounded-lg p-gutter-lg flex flex-col items-center text-center gap-gutter-sm shadow-2xl fx-overlay-pop';
+            titleFrame.className = 'w-full bg-surface-container border border-neon-cyan/50 rounded-md px-gutter-md py-gutter-sm';
+            halo.className = 'absolute w-20 h-20 rounded-full border-2 border-neon-cyan/50 fx-victory-halo';
+            icon.textContent = 'emoji_events';
+            icon.className = 'material-symbols-outlined text-neon-cyan relative';
+            badge.textContent = 'انتصار حاسم';
+            badge.className = 'font-label text-label-sm px-gutter-md py-1 rounded-full bg-tertiary-container/20 border border-neon-cyan text-neon-cyan';
+            title.className = 'font-headline text-display-lg-mobile text-neon-cyan';
+            title.textContent = `فوز ${winnerLabel}`;
+          }
+
+          reason.textContent = state.winReason;
+          lossTitle.textContent = `سبب الخسارة (${loserLabel}):`;
+          lossText.textContent = state.lossReason || 'تفوق الخصم في السيطرة الاستراتيجية على الرقعة.';
+        }
+
+        renderBoard();
+      }
+
+      function setOnlineStatus(msg, colorClass = 'bg-outline') {
+        const dot = document.getElementById('online-status-dot');
+        const txt = document.getElementById('online-status-text');
+        if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
+        if (txt) txt.textContent = msg;
+      }
+
+      function cleanupOnline() {
+        if (net.conn) { try { net.conn.close(); } catch (e) {} net.conn = null; }
+        if (net.peer) { try { net.peer.destroy(); } catch (e) {} net.peer = null; }
+        net.connected = false;
+        net.roomId = null;
+        document.getElementById('room-code-box').hidden = true;
+        document.getElementById('online-role-badge').hidden = true;
+        setOnlineStatus('أنشئ غرفة وأرسل الرمز لصديقك، أو انضم برمز غرفة موجودة', 'bg-outline');
+      }
+
+      function setupConn(conn, rolePlayer) {
+        net.conn = conn;
+        net.myPlayer = rolePlayer;
+        const roleBadge = document.getElementById('online-role-badge');
+        roleBadge.hidden = false;
+        roleBadge.textContent = rolePlayer === 1 ? 'أنت: اللاعب الأول (أزرق)' : 'أنت: اللاعب الثاني (بنفسجي)';
+        roleBadge.className = `font-label text-label-sm px-2 py-0.5 rounded bg-surface-container-high border ${rolePlayer === 1 ? 'border-electric-blue text-electric-blue' : 'border-neon-purple text-secondary'}`;
+
+        conn.on('open', () => {
+          net.connected = true;
+          setOnlineStatus('متصل بالخصم! المباراة جاهزة للعب أونلاين', 'bg-neon-cyan');
+          playSfx('select');
+          initGame();
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || !msg.type) return;
+          if (msg.type === 'move') {
+            executeMove(msg.fromR, msg.fromC, msg.toR, msg.toC, true);
+          } else if (msg.type === 'card') {
+            applyDisruptionCard(msg.r, msg.c, msg.cardType, msg.byPlayer, true);
+          } else if (msg.type === 'reset') {
+            initGame();
+          }
+        });
+
+        conn.on('close', () => {
+          net.connected = false;
+          setOnlineStatus('انقطع اتصال الخصم — يمكنك إنشاء غرفة جديدة', 'bg-magenta');
+          renderAll();
+        });
+      }
+
+      function createOnlineRoom() {
+        if (typeof Peer === 'undefined') {
+          setOnlineStatus('تعذّر تحميل خدمة الاتصال المباشر — تأكد من اتصالك بالإنترنت', 'bg-magenta');
+          return;
+        }
+        cleanupOnline();
+        const code = 'CYPER-' + Math.floor(1000 + Math.random() * 9000);
+        setOnlineStatus('جاري إنشاء الغرفة...', 'bg-electric-blue');
+        const peer = new Peer(code);
+        net.peer = peer;
+        peer.on('open', (id) => {
+          net.roomId = id;
+          document.getElementById('room-code-display').textContent = id;
+          document.getElementById('room-code-box').hidden = false;
+          setOnlineStatus('الغرفة جاهزة! أرسل الرمز لصديقك وفي انتظار انضمامه...', 'bg-electric-blue');
+        });
+        peer.on('connection', (conn) => {
+          if (net.conn && net.connected) { conn.close(); return; }
+          setupConn(conn, 1);
+        });
+        peer.on('error', () => {
+          setOnlineStatus('حدث خطأ في الاتصال بالشبكة — حاول مرة أخرى', 'bg-magenta');
+        });
+      }
+
+      function joinOnlineRoom(code) {
+        const clean = (code || '').trim().toUpperCase();
+        if (!clean) {
+          setOnlineStatus('أدخل رمز الغرفة أولاً ثم اضغط انضمام', 'bg-magenta');
+          return;
+        }
+        if (typeof Peer === 'undefined') {
+          setOnlineStatus('تعذّر تحميل خدمة الاتصال المباشر — تأكد من اتصالك بالإنترنت', 'bg-magenta');
+          return;
+        }
+        cleanupOnline();
+        setOnlineStatus(`جاري الاتصال بالغرفة ${clean}...`, 'bg-electric-blue');
+        const peer = new Peer();
+        net.peer = peer;
+        peer.on('open', () => {
+          const conn = peer.connect(clean, { reliable: true });
+          setupConn(conn, 2);
+        });
+        peer.on('error', () => {
+          setOnlineStatus(`تعذّر العثور على الغرفة ${clean} — تأكد من الرمز`, 'bg-magenta');
+        });
+      }
+
+      function setMode(mode) {
+        if (state.mode === 'online' && mode !== 'online') cleanupOnline();
+        state.mode = mode;
+        const activeCls = 'px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container transition-colors duration-state-change';
+        const inactiveCls = 'px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change';
+        document.getElementById('mode-pvp').className = mode === 'pvp' ? activeCls : inactiveCls;
+        document.getElementById('mode-ai').className = mode === 'ai' ? activeCls : inactiveCls;
+        document.getElementById('mode-online').className = (mode === 'online' ? activeCls : inactiveCls) + ' inline-flex items-center gap-1';
+        document.getElementById('online-room-bar').hidden = mode !== 'online';
+        document.getElementById('p2-title').textContent = mode === 'ai' ? 'محرك cyperMEak AI' : (mode === 'online' ? 'الخصم (أونلاين)' : 'اللاعب الثاني');
+        initGame();
+      }
+
+      // Event Listeners
+      document.getElementById('mode-pvp').addEventListener('click', () => setMode('pvp'));
+      document.getElementById('mode-ai').addEventListener('click', () => setMode('ai'));
+      document.getElementById('mode-online').addEventListener('click', () => setMode('online'));
+
+      document.getElementById('btn-create-room').addEventListener('click', createOnlineRoom);
+      document.getElementById('btn-join-room').addEventListener('click', () => {
+        joinOnlineRoom(document.getElementById('join-room-input').value);
+      });
+      document.getElementById('btn-copy-room').addEventListener('click', () => {
+        const code = document.getElementById('room-code-display').textContent;
+        if (navigator.clipboard && code && code !== '--') {
+          navigator.clipboard.writeText(code);
+          document.getElementById('btn-copy-room').textContent = 'تم النسخ';
+          setTimeout(() => { document.getElementById('btn-copy-room').textContent = 'نسخ'; }, 1400);
+        }
+      });
+
+      document.getElementById('btn-toggle-control').addEventListener('click', () => {
+        state.showControlMap = !state.showControlMap;
+        renderBoard();
+      });
+
+      document.getElementById('btn-toggle-links').addEventListener('click', () => {
+        state.showLinks = !state.showLinks;
+        renderNeuralLinks();
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        const icon = document.getElementById('sound-icon');
+        const btn = document.getElementById('btn-sound');
+        icon.textContent = state.soundEnabled ? 'volume_up' : 'volume_off';
+        btn.classList.toggle('text-neon-cyan', state.soundEnabled);
+        btn.classList.toggle('text-outline', !state.soundEnabled);
+        if (state.soundEnabled) playSfx('select');
+      });
+
+      document.getElementById('btn-undo').addEventListener('click', undoMove);
+      document.getElementById('btn-step-start').addEventListener('click', () => stepTo(0));
+      document.getElementById('btn-step-prev').addEventListener('click', () => {
+        const cur = state.viewIndex !== null ? state.viewIndex : state.snapshots.length - 1;
+        stepTo(cur - 1);
+      });
+      document.getElementById('btn-step-next').addEventListener('click', () => {
+        const cur = state.viewIndex !== null ? state.viewIndex : state.snapshots.length - 1;
+        stepTo(cur + 1);
+      });
+      document.getElementById('btn-step-live').addEventListener('click', () => stepTo(state.snapshots.length - 1));
+      document.getElementById('btn-return-live').addEventListener('click', () => stepTo(state.snapshots.length - 1));
+      document.getElementById('btn-resume-from-here').addEventListener('click', resumeFromHere);
+      document.getElementById('btn-analyze-match').addEventListener('click', () => {
+        document.getElementById('victory-overlay').hidden = true;
+        if (state.snapshots.length > 1) stepTo(state.snapshots.length - 2);
+      });
+
+      document.getElementById('btn-ai-hint').addEventListener('click', () => {
+        if (state.winner || isAnalyzing()) return;
+        const res = computeBestMove(state.board, state.turn);
+        if (res && res.move) {
+          state.hintMove = res.move;
+          const pc = state.board[res.move.fromR][res.move.fromC];
+          document.getElementById('ai-suggestion-text').textContent = `أفضل حركة: ${pc.type} من ${FILES[res.move.fromC]}${8 - res.move.fromR} إلى ${FILES[res.move.toC]}${8 - res.move.toR} (تقييم E(s): ${res.score})`;
+          playSfx('select');
+          renderBoard();
+        }
+      });
+
+      document.getElementById('card-emp').addEventListener('click', () => activateCard('emp'));
+      document.getElementById('card-noise').addEventListener('click', () => activateCard('noise'));
+      document.getElementById('card-sever').addEventListener('click', () => activateCard('sever'));
+
+      function resetAndSync() {
+        initGame();
+        if (state.mode === 'online' && net.conn && net.connected) {
+          net.conn.send({ type: 'reset' });
+        }
+      }
+      document.getElementById('btn-reset').addEventListener('click', resetAndSync);
+      document.getElementById('btn-play-again').addEventListener('click', resetAndSync);
+      document.getElementById('btn-rules').addEventListener('click', () => {
+        document.getElementById('rules-modal').hidden = false;
+      });
+      document.getElementById('btn-close-rules').addEventListener('click', () => {
+        document.getElementById('rules-modal').hidden = true;
+      });
+
+      initGame();
+    })();
+  </script>
+
+
+</body></html>
